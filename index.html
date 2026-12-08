@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ระบบโทรเสนอขายสินค้า</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+    }
+
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; position: sticky; top: 0; z-index: 50;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar-title { font-weight: 700; font-size: 18px; color: var(--text); }
+    .topbar-sub { font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Container รองรับทั้งมือถือ iPad และคอม */
+    .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+    /* Login Card */
+    .login-wrap { max-width: 400px; margin: 60px auto; padding: 0 16px; }
+    .login-card {
+      background: var(--surface); padding: 32px 24px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+
+    /* Form Controls */
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    input, select, textarea {
+      width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--text);
+      margin-bottom: 14px; outline: none; transition: border 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 16px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      border: none; cursor: pointer; text-decoration: none; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-call { background: var(--green); color: #fff; flex: 1; font-size: 15px; min-width: 140px; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: #334155; }
+    .btn-skip { background: #fef3c7; color: #92400e; }
+    .btn-sm { padding: 8px 12px; font-size: 14px; }
+
+    /* Filter & Stats Bar */
+    .control-panel {
+      background: var(--surface); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    @media (max-width: 650px) { .control-panel { grid-template-columns: 1fr; } }
+    .control-panel select, .control-panel input { margin-bottom: 0; }
+
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--surface); padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border); text-align: center;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 700; margin: 2px 0; }
+    .stat-pct { font-size: 13px; font-weight: 600; }
+
+    /* Responsive Grid */
+    .customer-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;
+    }
+
+    .card {
+      background: var(--surface); border-radius: 14px; padding: 18px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card.is-done { border-left: 5px solid var(--green); }
+    .card.is-skip { border-left: 5px solid var(--amber); }
+
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .cust-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .cust-code { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .pill { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .pill-wait { background: #f1f5f9; color: #475569; }
+    .pill-done { background: #dcfce7; color: #166534; }
+    .pill-skip { background: #fef3c7; color: #92400e; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .tag-type { background: #f1f5f9; color: #334155; }
+
+    .info-text { font-size: 14px; color: #475569; margin-bottom: 12px; }
+    .note-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-size: 14px; margin-bottom: 12px; color: #1e293b;
+    }
+
+    .action-stack { display: flex; flex-direction: column; gap: 8px; }
+    .phone-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface); width: 100%; max-width: 440px;
+      border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Print Layout */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .customer-grid { display: block; }
+      .card { break-inside: avoid; margin-bottom: 10px; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้า Login -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h2 style="margin:0 0 6px; font-size:22px;">เข้าสู่ระบบ</h2>
+      <p style="margin:0 0 20px; color:var(--muted); font-size:14px;">ระบบโทรเสนอขายสินค้า (ล็อกอินครั้งเดียว)</p>
+
+      <label>ชื่อผู้ใช้</label>
+      <input type="text" id="userInp" placeholder="กรอกชื่อผู้ใช้">
+
+      <label>รหัสผ่าน</label>
+      <input type="password" id="passInp" placeholder="กรอกรหัสผ่าน">
+
+      <button class="btn btn-primary btn-full" id="btnLogin" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <p id="loginErr" style="color:var(--red); font-size:14px; text-align:center; margin-top:12px;"></p>
+    </div>
+  </div>
+
+  <!-- หน้าหลัก -->
+  <div id="mainView" style="display:none;">
+    <div class="topbar no-print">
+      <div>
+        <div class="topbar-title" id="salesNameLabel">เซลล์: -</div>
+        <div class="topbar-sub" id="syncStatus">พร้อมใช้งาน</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-outline btn-sm" onclick="fetchData()">↻ รีเฟรช</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()" style="color:var(--red);">ออก</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- แผงกรองแยก เขตการขาย และ ประเภทลูกค้า -->
+      <div class="control-panel no-print">
+        <div>
+          <label>1. เขตการขาย</label>
+          <select id="zoneFilter" onchange="resetAndRender()"></select>
+        </div>
+        <div>
+          <label>2. ประเภทลูกค้า</label>
+          <select id="typeFilter" onchange="resetAndRender()"></select>
+        </div>
+        <div>
+          <label>3. สถานะการโทร</label>
+          <select id="statusFilter" onchange="resetAndRender()">
+            <option value="ALL">ทั้งหมด</option>
+            <option value="WAIT">ยังไม่โทร</option>
+            <option value="โทรแล้ว">โทรแล้ว</option>
+            <option value="ข้าม">ข้าม</option>
+          </select>
+        </div>
+        <div>
+          <label>4. ค้นหาลูกค้า</label>
+          <input type="text" id="searchInp" oninput="resetAndRender()" placeholder="ค้นหาชื่อลูกค้า / รหัส / เบอร์โทร...">
+        </div>
+      </div>
+
+      <!-- หัวข้อรายงาน -->
+      <div style="margin-bottom:10px; font-weight:700; font-size:16px;" id="reportHeader">
+        สรุปผลการโทร
+      </div>
+
+      <!-- สรุปยอดและเปอร์เซ็นต์ -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">โทรแล้ว</div>
+          <div class="stat-val" style="color:var(--green);" id="numDone">0</div>
+          <div class="stat-pct" style="color:var(--green);" id="pctDone">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ยังไม่โทร</div>
+          <div class="stat-val" style="color:var(--primary);" id="numWait">0</div>
+          <div class="stat-pct" style="color:var(--primary);" id="pctWait">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">กดข้าม</div>
+          <div class="stat-val" style="color:var(--amber);" id="numSkip">0</div>
+          <div class="stat-pct" style="color:var(--amber);" id="pctSkip">0%</div>
+        </div>
+      </div>
+
+      <!-- รายการลูกค้า -->
+      <div id="gridContainer" class="customer-grid"></div>
+
+      <!-- ปุ่มโหลดเพิ่ม -->
+      <div id="loadMoreWrap" class="no-print" style="text-align:center; margin-top:20px; display:none;">
+        <button class="btn btn-outline" onclick="loadMoreItems()" id="btnLoadMore">แสดงรายการเพิ่มเติม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างใส่หมายเหตุ -->
+  <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <h3 style="margin:0 0 4px;" id="mTitle">บันทึกหมายเหตุ</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()" style="padding:5px 10px;">✕ ปิด</button>
+      </div>
+      <div style="font-size:14px; color:var(--primary); font-weight:600; margin-bottom:12px;" id="mSub"></div>
+      <textarea id="mTextarea" rows="4" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลที่ข้าม..."></textarea>
+      <button class="btn btn-primary btn-full" onclick="confirmNote()">บันทึกข้อมูล</button>
+      <button class="btn btn-outline btn-full" id="mCancelBtn" onclick="closeModal()" style="margin-top:8px;">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+<script>
+  // *** นำ Web App URL ที่ได้จาก Google Apps Script มาวางแทนที่ตรงนี้ ***
+  const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
+
+  let customers = [];
+  let currentFiltered = [];
+  let displayLimit = 50;
+  let salesUser = localStorage.getItem("sales_user_name") || "";
+  let targetItem = null;
+  let targetStatus = "";
+  let forceNote = false;
+  let isRestoringState = false;
+
+  function getStateStorageKey() {
+    return `sales_app_state_${encodeURIComponent(salesUser || "default")}`;
+  }
+
+  function saveCurrentViewState() {
+    if (!salesUser || isRestoringState) return;
+    const state = {
+      zone: document.getElementById("zoneFilter").value || "ALL",
+      custType: document.getElementById("typeFilter").value || "ALL",
+      status: document.getElementById("statusFilter").value || "ALL",
+      search: document.getElementById("searchInp").value || "",
+      displayLimit: displayLimit,
+      scrollY: window.scrollY || 0
+    };
+    try {
+      localStorage.setItem(getStateStorageKey(), JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function loadSavedViewState() {
+    try {
+      const raw = localStorage.getItem(getStateStorageKey());
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let scrollSaveTimer = null;
+  window.addEventListener("scroll", () => {
+    if (!salesUser || document.getElementById("mainView").style.display === "none") return;
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(saveCurrentViewState, 150);
+  }, { passive: true });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (salesUser) {
+      openMainApp();
+    }
+  });
+
+  async function doLogin() {
+    const username = document.getElementById("userInp").value.trim();
+    const password = document.getElementById("passInp").value.trim();
+    const errEl = document.getElementById("loginErr");
+    const btn = document.getElementById("btnLogin");
+
+    if (!username || !password) {
+      errEl.innerText = "กรุณากรอกข้อมูลให้ครบ";
+      return;
+    }
+
+    btn.innerText = "กำลังตรวจสอบ...";
+    btn.disabled = true;
+    errEl.innerText = "";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", username, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        salesUser = data.salesName;
+        localStorage.setItem("sales_user_name", salesUser);
+        openMainApp();
+      } else {
+        errEl.innerText = data.message || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+      }
+    } catch (e) {
+      errEl.innerText = "เชื่อมต่อไม่ได้ กรุณาตรวจสอบสิทธิ์ Deploy (Anyone)";
+    } finally {
+      btn.innerText = "เข้าสู่ระบบ";
+      btn.disabled = false;
+    }
+  }
+
+  function doLogout() {
+    localStorage.removeItem("sales_user_name");
+    location.reload();
+  }
+
+  function openMainApp() {
+    document.getElementById("loginView").style.display = "none";
+    document.getElementById("mainView").style.display = "block";
+    document.getElementById("salesNameLabel").innerText = "เซลล์: " + salesUser;
+    fetchData();
+  }
+
+  async function fetchData() {
+    const statusEl = document.getElementById("syncStatus");
+    const grid = document.getElementById("gridContainer");
+    statusEl.innerText = "กำลังดึงข้อมูลจากชีต...";
+    grid.innerHTML = `<div style="padding:20px; color:#64748b;">กำลังโหลดรายชื่อลูกค้า...</div>`;
+
+    try {
+      const res = await fetch(`${API_URL}?action=getCustomers`);
+      const data = await res.json();
+
+      if (data.error) {
+        statusEl.innerText = "ข้อผิดพลาด: " + data.error;
+        return;
+      }
+
+      customers = data;
+      buildFilterDropdowns();
+      applySavedStateAndRender();
+      statusEl.innerText = `พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ)`;
+      checkUnfinishedNote();
+    } catch (e) {
+      statusEl.innerText = "โหลดข้อมูลไม่สำเร็จ";
+      grid.innerHTML = `<div style="padding:20px; color:#dc2626;">ไม่สามารถดึงข้อมูลได้ กรุณากดรีเฟรช</div>`;
+    }
+  }
+
+  function buildFilterDropdowns() {
+    const zones = [...new Set(customers.map(c => c.zone).filter(Boolean))];
+    const zoneSel = document.getElementById("zoneFilter");
+    let zoneHtml = `<option value="ALL">ทุกเขตการขาย (${customers.length.toLocaleString()})</option>`;
+    zones.forEach(z => {
+      zoneHtml += `<option value="${z}">${z}</option>`;
+    });
+    zoneSel.innerHTML = zoneHtml;
+
+    const types = [...new Set(customers.map(c => c.custType).filter(Boolean))];
+    const typeSel = document.getElementById("typeFilter");
+    let typeHtml = `<option value="ALL">ทุกประเภทลูกค้า</option>`;
+    types.forEach(t => {
+      typeHtml += `<option value="${t}">${t}</option>`;
+    });
+    typeSel.innerHTML = typeHtml;
+  }
+
+  function applySavedStateAndRender() {
+    const saved = loadSavedViewState();
+    isRestoringState = true;
+
+    if (saved) {
+      const zoneSel = document.getElementById("zoneFilter");
+      const typeSel = document.getElementById("typeFilter");
+      const statusSel = document.getElementById("statusFilter");
+      const searchInp = document.getElementById("searchInp");
+
+      if (saved.zone && [...zoneSel.options].some(o => o.value === saved.zone)) {
+        zoneSel.value = saved.zone;
+      }
+      if (saved.custType && [...typeSel.options].some(o => o.value === saved.custType)) {
+        typeSel.value = saved.custType;
+      }
+      if (saved.status && [...statusSel.options].some(o => o.value === saved.status)) {
+        statusSel.value = saved.status;
+      }
+      searchInp.value = saved.search || "";
+      displayLimit = Number(saved.displayLimit) >= 50 ? Number(saved.displayLimit) : 50;
+    } else {
+      displayLimit = 50;
+    }
+
+    renderUI();
+    isRestoringState = false;
+    saveCurrentViewState();
+
+    if (saved && typeof saved.scrollY === "number" && saved.scrollY > 0) {
+      setTimeout(() => {
+        window.scrollTo({ top: saved.scrollY, behavior: "instant" });
+      }, 60);
+    }
+  }
+
+  // ดึงเบอร์โทรจากทั้งคอลัมน์ E และ F แล้วตัดเลขซ้ำให้เหลือเบอร์ละ 1 ปุ่ม
+  function extractAllPhones(phoneCol, contactCol) {
+    const combinedText = `${phoneCol || ""} ${contactCol || ""}`;
+    if (!combinedText.trim()) return [];
+    const found = combinedText.match(/0\d{1,2}[-\s]?\d{3}[-\s]?\d{3,4}/g);
+    if (!found) return [];
+
+    const seenDigits = new Set();
+    const uniquePhones = [];
+
+    for (const rawNum of found) {
+      const cleaned = rawNum.trim();
+      const digitsOnly = cleaned.replace(/[-\s]/g, "");
+      if (digitsOnly.length >= 9 && !seenDigits.has(digitsOnly)) {
+        seenDigits.add(digitsOnly);
+        uniquePhones.push(cleaned);
+      }
+    }
+
+    return uniquePhones;
+  }
+
+  function resetAndRender() {
+    displayLimit = 50;
+    renderUI();
+    saveCurrentViewState();
+  }
+
+  function loadMoreItems() {
+    displayLimit += 50;
+    renderUI();
+    saveCurrentViewState();
+  }
+
+  function renderUI() {
+    const zoneVal = document.getElementById("zoneFilter").value;
+    const typeVal = document.getElementById("typeFilter").value;
+    const statusVal = document.getElementById("statusFilter").value;
+    const keyword = document.getElementById("searchInp").value.toLowerCase().trim();
+
+    const zoneText = zoneVal === "ALL" ? "ทุกเขตการขาย" : zoneVal;
+    const typeText = typeVal === "ALL" ? "ทุกประเภทลูกค้า" : typeVal;
+    document.getElementById("reportHeader").innerText =
+      `สรุปผลการโทร: ${zoneText} • ${typeText} | ผู้โทร: ${salesUser}`;
+
+    const groupScope = customers.filter(c => {
+      const okZone = zoneVal === "ALL" || c.zone === zoneVal;
+      const okType = typeVal === "ALL" || c.custType === typeVal;
+      return okZone && okType;
+    });
+
+    const total = groupScope.length;
+    const done = groupScope.filter(c => c.status === "โทรแล้ว").length;
+    const skip = groupScope.filter(c => c.status === "ข้าม").length;
+    const wait = total - done - skip;
+
+    document.getElementById("numDone").innerText = done.toLocaleString();
+    document.getElementById("numWait").innerText = wait.toLocaleString();
+    document.getElementById("numSkip").innerText = skip.toLocaleString();
+
+    document.getElementById("pctDone").innerText = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctWait").innerText = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctSkip").innerText = total ? ((skip / total) * 100).toFixed(1) + "%" : "0%";
+
+    const getPriority = (status) => {
+      if (status === "โทรแล้ว") return 2; // โทรแล้ว -> อยู่ท้ายสุด
+      if (status === "ข้าม") return 1;   // ข้าม -> อยู่กลาง
+      return 0;                           // ยังไม่โทร -> อยู่บนสุดก่อน
+    };
+
+    currentFiltered = groupScope
+      .filter(c => {
+        const matchStatus = statusVal === "ALL"
+          || (statusVal === "WAIT" && c.status !== "โทรแล้ว" && c.status !== "ข้าม")
+          || c.status === statusVal;
+        const matchText = !keyword
+          || String(c.name).toLowerCase().includes(keyword)
+          || String(c.id).toLowerCase().includes(keyword)
+          || String(c.phoneRaw).includes(keyword)
+          || String(c.contactRaw).toLowerCase().includes(keyword);
+        return matchStatus && matchText;
+      })
+      .sort((a, b) => {
+        const pDiff = getPriority(a.status) - getPriority(b.status);
+        return pDiff !== 0 ? pDiff : a.row - b.row;
+      });
+
+    const sliceToShow = currentFiltered.slice(0, displayLimit);
+    const htmlChunks = [];
+
+    for (let i = 0; i < sliceToShow.length; i++) {
+      const c = sliceToShow[i];
+      const phones = extractAllPhones(c.phoneRaw, c.contactRaw);
+      let badge = `<span class="pill pill-wait">ยังไม่โทร</span>`;
+      let cardStyle = "card";
+
+      if (c.status === "โทรแล้ว") {
+        badge = `<span class="pill pill-done">โทรแล้ว • ${c.caller}</span>`;
+        cardStyle += " is-done";
+      } else if (c.status === "ข้าม") {
+        badge = `<span class="pill pill-skip">ข้าม • ${c.caller}</span>`;
+        cardStyle += " is-skip";
+      }
+
+      let phoneBtns = "";
+      if (phones.length > 0) {
+        phones.forEach(p => {
+          const telUri = p.replace(/[-\s]/g, "");
+          phoneBtns += `<a href="tel:${telUri}" class="btn btn-call" onclick="onCallClick(${c.row})">📞 ${p}</a>`;
+        });
+      } else {
+        phoneBtns = `<div style="font-size:13px; color:var(--red); padding:6px 0;">ไม่มีเบอร์โทรศัพท์</div>`;
+      }
+
+      htmlChunks.push(`
+        <div class="${cardStyle}">
+          <div>
+            <div class="card-head">
+              <div>
+                <div class="cust-code">${c.id}</div>
+                <div class="cust-title">${c.name}</div>
+              </div>
+              ${badge}
+            </div>
+            <div class="tag-row">
+              ${c.zone ? `<span class="tag">เขต: ${c.zone}</span>` : ""}
+              ${c.custType ? `<span class="tag tag-type">ประเภท: ${c.custType}</span>` : ""}
+            </div>
+            <div class="info-text">
+              <div>📍 ${c.address}</div>
+              ${c.contactRaw && c.contactRaw !== "-" ? `<div>👤 ผู้ติดต่อ: <b>${c.contactRaw}</b></div>` : ""}
+              ${c.prodType ? `<div>📦 สินค้า: ${c.prodType}</div>` : ""}
+            </div>
+            ${c.note ? `<div class="note-box">📝 <b>หมายเหตุ:</b> ${c.note}</div>` : ""}
+          </div>
+
+          <div class="action-stack no-print">
+            <div class="phone-row">${phoneBtns}</div>
+            <div class="sub-actions">
+              <button class="btn btn-skip btn-sm" onclick="onSkipClick(${c.row})">ข้าม (ใส่หมายเหตุ)</button>
+              <button class="btn btn-outline btn-sm" onclick="onEditNote(${c.row})">แก้ไขหมายเหตุ</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    document.getElementById("gridContainer").innerHTML = htmlChunks.join("");
+
+    const loadWrap = document.getElementById("loadMoreWrap");
+    if (currentFiltered.length > displayLimit) {
+      loadWrap.style.display = "block";
+      document.getElementById("btnLoadMore").innerText =
+        `แสดงเพิ่มอีก 50 รายการ (แสดงอยู่ ${sliceToShow.length} จาก ${currentFiltered.length.toLocaleString()})`;
+    } else {
+      loadWrap.style.display = "none";
+    }
+  }
+
+  function onCallClick(row) {
+    const item = customers.find(c => c.row === row);
+    item.status = "โทรแล้ว";
+    item.caller = salesUser;
+    renderUI();
+    sendUpdateToSheet(row, "โทรแล้ว", item.note);
+
+    if (!item.note) {
+      openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (กรุณาใส่หมายเหตุ)");
+    }
+  }
+
+  function onSkipClick(row) {
+    const item = customers.find(c => c.row === row);
+    openNoteModal(item, "ข้าม", true, "ระบุเหตุผลที่ข้ามรายการนี้");
+  }
+
+  function onEditNote(row) {
+    const item = customers.find(c => c.row === row);
+    openNoteModal(item, item.status || "โทรแล้ว", false, "แก้ไขหมายเหตุ");
+  }
+
+  function openNoteModal(item, status, mandatory, title) {
+    targetItem = item;
+    targetStatus = status;
+    forceNote = mandatory;
+
+    document.getElementById("mTitle").innerText = title;
+    document.getElementById("mSub").innerText = `${item.id} - ${item.name}`;
+    document.getElementById("mTextarea").value = item.note || "";
+    document.getElementById("mCancelBtn").style.display = "inline-flex";
+    document.getElementById("noteModal").style.display = "flex";
+    setTimeout(() => document.getElementById("mTextarea").focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById("noteModal").style.display = "none";
+    targetItem = null;
+  }
+
+  function confirmNote() {
+    if (!targetItem) {
+      closeModal();
+      return;
+    }
+
+    const text = document.getElementById("mTextarea").value.trim();
+    if (forceNote && !text) {
+      alert("กรุณากรอกหมายเหตุก่อนบันทึก หรือกดปุ่มปิดหากยังไม่ต้องการบันทึก");
+      return;
+    }
+
+    targetItem.status = targetStatus;
+    targetItem.note = text;
+    targetItem.caller = salesUser;
+
+    const itemToSave = targetItem;
+    closeModal();
+    renderUI();
+    sendUpdateToSheet(itemToSave.row, targetStatus, text);
+  }
+
+  async function sendUpdateToSheet(row, status, note) {
+    const statusEl = document.getElementById("syncStatus");
+    statusEl.innerText = "กำลังบันทึก...";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "update",
+          row: Number(row),
+          status: status === "ข้าม" ? "ข้าม" : "โทรแล้ว",
+          note: String(note || ""),
+          salesName: String(salesUser || "")
+        })
+      });
+      const data = await res.json();
+      statusEl.innerText = data.success ? "บันทึกข้อมูลเรียบร้อย" : "บันทึกไม่สำเร็จ";
+    } catch (e) {
+      statusEl.innerText = "บันทึกไม่สำเร็จ กรุณาลองใหม่";
+    }
+  }
+
+  function checkUnfinishedNote() {
+    const missing = customers.find(c => c.status === "โทรแล้ว" && c.caller === salesUser && !c.note);
+    if (missing) {
+      openNoteModal(missing, "โทรแล้ว", true, "ค้างบันทึกหมายเหตุจากสายล่าสุด");
+    }
+  }
+</script>
+</body>
+</html>
