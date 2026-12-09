@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>ระบบโทรเสนอขายสินค้า</title>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
@@ -166,9 +166,68 @@
     .q-btn.q-reject { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
     .q-btn.q-reject.selected { background: var(--red); color: #fff; border-color: var(--red); }
 
+    /* โหมดพรีวิวจอใหญ่ ขนาด 16:9 พอดีกรอบ */
+    .bigscreen-overlay {
+      display: none; position: fixed; inset: 0; background: #050811; color: #f8fafc;
+      z-index: 200; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .bs-stage {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: #0b1120;
+      padding: 16px 24px 18px;
+      display: flex; flex-direction: column;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+      border: 1px solid #1e293b;
+    }
+    .bs-sticky-top {
+      flex-shrink: 0;
+      background: #0b1120;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .bs-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #1e293b;
+    }
+    .bs-title { font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #ffffff; line-height: 1.2; }
+    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #94a3b8; margin-top: 2px; }
+    .bs-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .bs-select {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 9px; padding: 6px 10px; font-size: 13px; margin-bottom: 0; width: auto;
+    }
+
+    .bs-stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px;
+    }
+    .bs-stat-card {
+      background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+      padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .bs-stat-name { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; color: #cbd5e1; }
+    .bs-stat-num { font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.05; }
+    .bs-stat-pct { font-size: clamp(14px, 1.3vw, 18px); font-weight: 700; padding: 3px 10px; border-radius: 9px; background: rgba(255,255,255,0.06); }
+
+    .bs-table-box {
+      flex: 1; min-height: 0;
+      background: #111827; border: 1px solid #1f2937; border-radius: 16px;
+      padding: 0 18px 14px; margin-top: 10px; overflow-y: auto;
+    }
+    .bs-table-title {
+      font-size: clamp(14px, 1.25vw, 17px); font-weight: 700; padding: 12px 0 10px; color: #e2e8f0;
+      position: sticky; top: 0; background: #111827; z-index: 5; border-bottom: 1px solid #1f2937;
+    }
+    .bs-table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1.15vw, 16px); }
+    .bs-table th, .bs-table td {
+      padding: 10px 12px; border-bottom: 1px solid #1f2937; text-align: left; vertical-align: top;
+    }
+    .bs-table th { color: #94a3b8; font-weight: 700; background: #0f172a; }
+    .bs-table tr:last-child td { border-bottom: none; }
+
     /* Print Layout */
     @media print {
-      .no-print { display: none !important; }
+      .no-print, .bigscreen-overlay { display: none !important; }
       body { background: #fff; }
       .container { max-width: 100%; padding: 0; }
       .customer-grid { display: block; }
@@ -204,6 +263,7 @@
       </div>
       <div class="top-actions">
         <button class="btn btn-outline btn-sm" onclick="fetchData()">↻ รีเฟรช</button>
+        <button class="btn btn-outline btn-sm" onclick="openBigScreen()">🖥️ จอใหญ่</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
         <button class="btn btn-outline btn-sm" onclick="doLogout()" style="color:var(--red);">ออก</button>
       </div>
@@ -297,6 +357,97 @@
     </div>
   </div>
 
+  <!-- หน้าพรีวิวจอใหญ่ ขนาด 16:9 -->
+  <div id="bigScreenOverlay" class="bigscreen-overlay">
+    <div class="bs-stage">
+      <div class="bs-sticky-top">
+        <div class="bs-header">
+          <div>
+            <div class="bs-title" id="bsTitle">สรุปผลการโทรเสนอขายสินค้า</div>
+            <div class="bs-sub" id="bsSub">กำลังโหลดข้อมูล...</div>
+          </div>
+          <div class="bs-controls">
+            <button class="btn btn-outline btn-sm" onclick="fetchData()" style="background:#1e293b; color:#f8fafc; border-color:#334155;">↻ อัปเดตข้อมูล</button>
+            <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#1e293b; color:#f8fafc; border-color:#334155;">▶ เลื่อนอัตโนมัติ: ปิด</button>
+            <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
+              <option value="0.8">ความเร็ว: ช้า</option>
+              <option value="1.6" selected>ความเร็ว: ปกติ</option>
+              <option value="3.5">ความเร็ว: เร็ว</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="closeBigScreen()">✕ ปิดจอใหญ่</button>
+          </div>
+        </div>
+
+        <!-- สรุป 3 สถานะหลัก -->
+        <div class="bs-stats-grid">
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">โทรแล้วทั้งหมด</div>
+              <div class="bs-stat-num" style="color:#4ade80;" id="bsNumDone">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#4ade80;" id="bsPctDone">0%</div>
+          </div>
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">ยังไม่โทร</div>
+              <div class="bs-stat-num" style="color:#60a5fa;" id="bsNumWait">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#60a5fa;" id="bsPctWait">0%</div>
+          </div>
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">กดข้าม</div>
+              <div class="bs-stat-num" style="color:#fbbf24;" id="bsNumSkip">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#fbbf24;" id="bsPctSkip">0%</div>
+          </div>
+        </div>
+
+        <!-- สรุป 3 ผลลัพธ์จากหมายเหตุ -->
+        <div class="bs-stats-grid">
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">ขายได้</div>
+              <div class="bs-stat-num" style="color:#34d399;" id="bsNumSold">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#34d399;" id="bsPctSold">0%</div>
+          </div>
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">รอตัดสินใจ</div>
+              <div class="bs-stat-num" style="color:#c084fc;" id="bsNumPending">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#c084fc;" id="bsPctPending">0%</div>
+          </div>
+          <div class="bs-stat-card">
+            <div>
+              <div class="bs-stat-name">ยังไม่สนใจ</div>
+              <div class="bs-stat-num" style="color:#f87171;" id="bsNumReject">0</div>
+            </div>
+            <div class="bs-stat-pct" style="color:#f87171;" id="bsPctReject">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางสรุปรายการที่มีบันทึกหมายเหตุ/ผลลัพธ์ -->
+      <div class="bs-table-box" id="bsTableBox">
+        <div class="bs-table-title" id="bsTableTitle">รายการที่มีการบันทึกผลและหมายเหตุ (สูงสุด 100 รายการล่าสุด)</div>
+        <table class="bs-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">ลูกค้า</th>
+              <th style="width:16%;">เขต / ประเภท</th>
+              <th style="width:16%;">สถานะ</th>
+              <th style="width:14%;">ผู้บันทึก</th>
+              <th style="width:30%;">หมายเหตุ / เหตุผล</th>
+            </tr>
+          </thead>
+          <tbody id="bsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- หน้าต่างใส่หมายเหตุ + ปุ่มเลือกผลลัพธ์ด่วน -->
   <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
@@ -330,6 +481,13 @@
   let targetStatus = "";
   let forceNote = false;
   let isRestoringState = false;
+
+  // ตัวแปรโหมดจอใหญ่
+  let isBigScreenOpen = false;
+  let autoScrollTimer = null;
+  let autoScrollEnabled = false;
+  let autoScrollSpeed = 1.6;
+  let scrollAccumulator = 0;
 
   function getOutcomeFromNote(note) {
     const text = String(note || "").trim();
@@ -373,6 +531,12 @@
     clearTimeout(scrollSaveTimer);
     scrollSaveTimer = setTimeout(saveCurrentViewState, 150);
   }, { passive: true });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isBigScreenOpen) {
+      closeBigScreen();
+    }
+  });
 
   window.addEventListener("DOMContentLoaded", () => {
     if (salesUser) {
@@ -581,21 +745,29 @@
     const pending = groupScope.filter(c => getOutcomeFromNote(c.note) === "PENDING").length;
     const reject = groupScope.filter(c => getOutcomeFromNote(c.note) === "REJECT").length;
 
+    const pDone = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
+    const pWait = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
+    const pSkip = total ? ((skip / total) * 100).toFixed(1) + "%" : "0%";
+
+    const pSold = done ? ((sold / done) * 100).toFixed(1) + "%" : "0%";
+    const pPending = done ? ((pending / done) * 100).toFixed(1) + "%" : "0%";
+    const pReject = done ? ((reject / done) * 100).toFixed(1) + "%" : "0%";
+
     document.getElementById("numDone").innerText = done.toLocaleString();
     document.getElementById("numWait").innerText = wait.toLocaleString();
     document.getElementById("numSkip").innerText = skip.toLocaleString();
 
-    document.getElementById("pctDone").innerText = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
-    document.getElementById("pctWait").innerText = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
-    document.getElementById("pctSkip").innerText = total ? ((skip / total) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctDone").innerText = pDone;
+    document.getElementById("pctWait").innerText = pWait;
+    document.getElementById("pctSkip").innerText = pSkip;
 
     document.getElementById("numSold").innerText = sold.toLocaleString();
     document.getElementById("numPending").innerText = pending.toLocaleString();
     document.getElementById("numReject").innerText = reject.toLocaleString();
 
-    document.getElementById("pctSold").innerText = done ? ((sold / done) * 100).toFixed(1) + "%" : "0%";
-    document.getElementById("pctPending").innerText = done ? ((pending / done) * 100).toFixed(1) + "%" : "0%";
-    document.getElementById("pctReject").innerText = done ? ((reject / done) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctSold").innerText = pSold;
+    document.getElementById("pctPending").innerText = pPending;
+    document.getElementById("pctReject").innerText = pReject;
 
     const getPriority = (status) => {
       if (status === "โทรแล้ว") return 2;
@@ -725,6 +897,132 @@
       document.getElementById(s.card).className = "stat-box" + (isMatch ? s.activeClass : "");
       document.getElementById(s.hint).innerText = isMatch ? "กำลังกรองอยู่ (คลิกเพื่อดูทั้งหมด)" : "คลิกเพื่อดูรายการ";
     });
+
+    if (isBigScreenOpen) {
+      renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject);
+    }
+  }
+
+  /* --- ฟังก์ชันหน้าพรีวิวจอใหญ่ --- */
+  function openBigScreen() {
+    isBigScreenOpen = true;
+    scrollAccumulator = 0;
+    const overlay = document.getElementById("bigScreenOverlay");
+    const tableBox = document.getElementById("bsTableBox");
+    overlay.style.display = "flex";
+    overlay.scrollTop = 0;
+    if (tableBox) tableBox.scrollTop = 0;
+    renderUI();
+  }
+
+  function closeBigScreen() {
+    isBigScreenOpen = false;
+    stopAutoScroll();
+    document.getElementById("bigScreenOverlay").style.display = "none";
+  }
+
+  function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
+    document.getElementById("bsTitle").innerText = `สรุปผลการโทร: ${zoneText} • ${typeText}`;
+    document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ`;
+
+    document.getElementById("bsNumDone").innerText = done.toLocaleString();
+    document.getElementById("bsNumWait").innerText = wait.toLocaleString();
+    document.getElementById("bsNumSkip").innerText = skip.toLocaleString();
+    document.getElementById("bsPctDone").innerText = pDone;
+    document.getElementById("bsPctWait").innerText = pWait;
+    document.getElementById("bsPctSkip").innerText = pSkip;
+
+    document.getElementById("bsNumSold").innerText = sold.toLocaleString();
+    document.getElementById("bsNumPending").innerText = pending.toLocaleString();
+    document.getElementById("bsNumReject").innerText = reject.toLocaleString();
+    document.getElementById("bsPctSold").innerText = pSold;
+    document.getElementById("bsPctPending").innerText = pPending;
+    document.getElementById("bsPctReject").innerText = pReject;
+
+    const notedItems = groupScope
+      .filter(c => c.note || c.status === "โทรแล้ว" || c.status === "ข้าม")
+      .sort((a, b) => b.row - a.row)
+      .slice(0, 100);
+
+    const tbody = document.getElementById("bsTableBody");
+    if (notedItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:24px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = notedItems.map(c => {
+      const outcome = getOutcomeFromNote(c.note);
+      let statusLabel = c.status || "ยังไม่โทร";
+      let statusColor = "#94a3b8";
+      if (outcome === "SOLD") { statusLabel = "ขายได้"; statusColor = "#34d399"; }
+      else if (outcome === "PENDING") { statusLabel = "รอตัดสินใจ"; statusColor = "#c084fc"; }
+      else if (outcome === "REJECT") { statusLabel = "ยังไม่สนใจ"; statusColor = "#f87171"; }
+      else if (c.status === "โทรแล้ว") { statusLabel = "โทรแล้ว"; statusColor = "#4ade80"; }
+      else if (c.status === "ข้าม") { statusLabel = "ข้าม"; statusColor = "#fbbf24"; }
+
+      return `
+        <tr>
+          <td><b>${c.name}</b><br><span style="color:#94a3b8; font-size:13px;">${c.id}</span></td>
+          <td>${c.zone || "-"}<br><span style="color:#94a3b8; font-size:13px;">${c.custType || "-"}</span></td>
+          <td><b style="color:${statusColor};">${statusLabel}</b></td>
+          <td>${c.caller || "-"}</td>
+          <td>${c.note || "<span style='color:#64748b;'>-</span>"}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function toggleAutoScroll() {
+    if (autoScrollEnabled) {
+      stopAutoScroll();
+    } else {
+      autoScrollEnabled = true;
+      scrollAccumulator = 0;
+      const btn = document.getElementById("btnAutoScroll");
+      btn.innerText = "⏸ เลื่อนอัตโนมัติ: เปิด";
+      btn.style.background = "#16a34a";
+      btn.style.borderColor = "#16a34a";
+      startAutoScroll();
+    }
+  }
+
+  function startAutoScroll() {
+    clearInterval(autoScrollTimer);
+    autoScrollTimer = setInterval(() => {
+      if (!isBigScreenOpen || !autoScrollEnabled) return;
+      const tableBox = document.getElementById("bsTableBox");
+      if (!tableBox) return;
+
+      const maxScroll = tableBox.scrollHeight - tableBox.clientHeight;
+      if (maxScroll <= 2) return;
+
+      scrollAccumulator += autoScrollSpeed;
+      if (scrollAccumulator >= 1) {
+        const movePx = Math.floor(scrollAccumulator);
+        scrollAccumulator -= movePx;
+        if (tableBox.scrollTop + movePx >= maxScroll) {
+          tableBox.scrollTop = 0;
+        } else {
+          tableBox.scrollTop += movePx;
+        }
+      }
+    }, 25);
+  }
+
+  function stopAutoScroll() {
+    clearInterval(autoScrollTimer);
+    autoScrollEnabled = false;
+    scrollAccumulator = 0;
+    const btn = document.getElementById("btnAutoScroll");
+    if (btn) {
+      btn.innerText = "▶ เลื่อนอัตโนมัติ: ปิด";
+      btn.style.background = "#1e293b";
+      btn.style.borderColor = "#334155";
+    }
+  }
+
+  function updateScrollSpeed() {
+    autoScrollSpeed = parseFloat(document.getElementById("scrollSpeedSel").value) || 1.6;
   }
 
   function applyQuickTag(label) {
