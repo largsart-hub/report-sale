@@ -488,6 +488,9 @@
   let autoScrollEnabled = false;
   let autoScrollSpeed = 1.6;
   let scrollAccumulator = 0;
+  let bigScreenRefreshTimer = null;
+  const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000; // ออโต้รีเฟรชทุก 10 นาที
+  let lastBigScreenRefreshTime = "";
 
   function getOutcomeFromNote(note) {
     const text = String(note || "").trim();
@@ -594,11 +597,13 @@
     fetchData();
   }
 
-  async function fetchData() {
+  async function fetchData(silent = false) {
     const statusEl = document.getElementById("syncStatus");
     const grid = document.getElementById("gridContainer");
-    statusEl.innerText = "กำลังดึงข้อมูลจากชีต...";
-    grid.innerHTML = `<div style="padding:20px; color:#64748b;">กำลังโหลดรายชื่อลูกค้า...</div>`;
+    if (!silent) {
+      statusEl.innerText = "กำลังดึงข้อมูลจากชีต...";
+      grid.innerHTML = `<div style="padding:20px; color:#64748b;">กำลังโหลดรายชื่อลูกค้า...</div>`;
+    }
 
     try {
       const res = await fetch(`${API_URL}?action=getCustomers`);
@@ -613,10 +618,14 @@
       buildFilterDropdowns();
       applySavedStateAndRender();
       statusEl.innerText = `พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ)`;
-      checkUnfinishedNote();
+      if (!silent && !isBigScreenOpen) {
+        checkUnfinishedNote();
+      }
     } catch (e) {
       statusEl.innerText = "โหลดข้อมูลไม่สำเร็จ";
-      grid.innerHTML = `<div style="padding:20px; color:#dc2626;">ไม่สามารถดึงข้อมูลได้ กรุณากดรีเฟรช</div>`;
+      if (!silent) {
+        grid.innerHTML = `<div style="padding:20px; color:#dc2626;">ไม่สามารถดึงข้อมูลได้ กรุณากดรีเฟรช</div>`;
+      }
     }
   }
 
@@ -904,6 +913,37 @@
   }
 
   /* --- ฟังก์ชันหน้าพรีวิวจอใหญ่ --- */
+  function formatTimeNow() {
+    const now = new Date();
+    return now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function startBigScreenAutoRefresh() {
+    clearInterval(bigScreenRefreshTimer);
+    if (!lastBigScreenRefreshTime) {
+      lastBigScreenRefreshTime = formatTimeNow();
+    }
+    bigScreenRefreshTimer = setInterval(async () => {
+      if (!isBigScreenOpen) return;
+      const tableBox = document.getElementById("bsTableBox");
+      const prevScrollTop = tableBox ? tableBox.scrollTop : 0;
+
+      await fetchData(true);
+      lastBigScreenRefreshTime = formatTimeNow();
+
+      const updatedTableBox = document.getElementById("bsTableBox");
+      if (updatedTableBox) {
+        updatedTableBox.scrollTop = prevScrollTop;
+      }
+      renderUI();
+    }, BIG_SCREEN_REFRESH_MS);
+  }
+
+  function stopBigScreenAutoRefresh() {
+    clearInterval(bigScreenRefreshTimer);
+    bigScreenRefreshTimer = null;
+  }
+
   function openBigScreen() {
     isBigScreenOpen = true;
     scrollAccumulator = 0;
@@ -912,18 +952,23 @@
     overlay.style.display = "flex";
     overlay.scrollTop = 0;
     if (tableBox) tableBox.scrollTop = 0;
+    startBigScreenAutoRefresh();
     renderUI();
   }
 
   function closeBigScreen() {
     isBigScreenOpen = false;
+    stopBigScreenAutoRefresh();
     stopAutoScroll();
     document.getElementById("bigScreenOverlay").style.display = "none";
   }
 
   function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
+    const refreshInfo = lastBigScreenRefreshTime
+      ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
+      : " | ออโต้รีเฟรชทุก 10 นาที";
     document.getElementById("bsTitle").innerText = `สรุปผลการโทร: ${zoneText} • ${typeText}`;
-    document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ`;
+    document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ${refreshInfo}`;
 
     document.getElementById("bsNumDone").innerText = done.toLocaleString();
     document.getElementById("bsNumWait").innerText = wait.toLocaleString();
