@@ -16,8 +16,10 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --green: #16a34a;
+      --emerald: #059669;
       --amber: #d97706;
       --red: #dc2626;
+      --purple: #7c3aed;
     }
 
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -33,7 +35,7 @@
     .topbar-sub { font-size: 13px; color: var(--muted); }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Container รองรับทั้งมือถือ iPad และคอม */
+    /* Container */
     .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
 
     /* Login Card */
@@ -66,7 +68,7 @@
     .btn-skip { background: #fef3c7; color: #92400e; }
     .btn-sm { padding: 8px 12px; font-size: 14px; }
 
-    /* Filter & Stats Bar */
+    /* Filter Bar */
     .control-panel {
       background: var(--surface); padding: 16px; border-radius: 14px;
       border: 1px solid var(--border); margin-bottom: 16px;
@@ -75,20 +77,33 @@
     @media (max-width: 650px) { .control-panel { grid-template-columns: 1fr; } }
     .control-panel select, .control-panel input { margin-bottom: 0; }
 
+    /* Stats Rows */
     .stats-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;
     }
     .stat-box {
-      background: var(--surface); padding: 14px; border-radius: 14px;
+      background: var(--surface); padding: 12px 10px; border-radius: 14px;
       border: 1px solid var(--border); text-align: center;
+      cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
     }
-    .stat-label { font-size: 13px; color: var(--muted); }
-    .stat-val { font-size: 24px; font-weight: 700; margin: 2px 0; }
-    .stat-pct { font-size: 13px; font-weight: 600; }
+    .stat-box:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+    .stat-box:active { transform: scale(0.99); }
+    .stat-box.active-done { border: 2px solid var(--green); background: #f0fdf4; }
+    .stat-box.active-wait { border: 2px solid var(--primary); background: #eff6ff; }
+    .stat-box.active-skip { border: 2px solid var(--amber); background: #fffbeb; }
+    .stat-box.active-sold { border: 2px solid var(--emerald); background: #ecfdf5; }
+    .stat-box.active-pending { border: 2px solid var(--purple); background: #f5f3ff; }
+    .stat-box.active-reject { border: 2px solid var(--red); background: #fef2f2; }
+
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 700; margin: 2px 0; }
+    .stat-pct { font-size: 12px; font-weight: 600; }
+    .stat-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     /* Responsive Grid */
     .customer-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 16px;
     }
 
     .card {
@@ -96,6 +111,9 @@
       border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
     }
     .card.is-done { border-left: 5px solid var(--green); }
+    .card.is-sold { border-left: 5px solid var(--emerald); background: #fafffd; }
+    .card.is-pending { border-left: 5px solid var(--purple); }
+    .card.is-reject { border-left: 5px solid var(--red); }
     .card.is-skip { border-left: 5px solid var(--amber); }
 
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
@@ -105,6 +123,9 @@
     .pill { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .pill-wait { background: #f1f5f9; color: #475569; }
     .pill-done { background: #dcfce7; color: #166534; }
+    .pill-sold { background: #d1fae5; color: #065f46; }
+    .pill-pending { background: #ede9fe; color: #5b21b6; }
+    .pill-reject { background: #fee2e2; color: #991b1b; }
     .pill-skip { background: #fef3c7; color: #92400e; }
 
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -121,7 +142,7 @@
     .phone-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Modal */
+    /* Modal & Quick Tags */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
@@ -130,6 +151,20 @@
       background: var(--surface); width: 100%; max-width: 440px;
       border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
+    .quick-tags {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .q-btn {
+      padding: 9px 6px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1.5px solid var(--border); background: #fff; cursor: pointer; text-align: center;
+      transition: all 0.15s;
+    }
+    .q-btn.q-sold { border-color: #a7f3d0; color: #065f46; background: #ecfdf5; }
+    .q-btn.q-sold.selected { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .q-btn.q-pending { border-color: #ddd6fe; color: #5b21b6; background: #f5f3ff; }
+    .q-btn.q-pending.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .q-btn.q-reject { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
+    .q-btn.q-reject.selected { background: var(--red); color: #fff; border-color: var(--red); }
 
     /* Print Layout */
     @media print {
@@ -175,7 +210,7 @@
     </div>
 
     <div class="container">
-      <!-- แผงกรองแยก เขตการขาย และ ประเภทลูกค้า -->
+      <!-- แผงกรอง -->
       <div class="control-panel no-print">
         <div>
           <label>1. เขตการขาย</label>
@@ -186,17 +221,20 @@
           <select id="typeFilter" onchange="resetAndRender()"></select>
         </div>
         <div>
-          <label>3. สถานะการโทร</label>
+          <label>3. สถานะ / ผลลัพธ์การโทร</label>
           <select id="statusFilter" onchange="resetAndRender()">
             <option value="ALL">ทั้งหมด</option>
             <option value="WAIT">ยังไม่โทร</option>
-            <option value="โทรแล้ว">โทรแล้ว</option>
-            <option value="ข้าม">ข้าม</option>
+            <option value="โทรแล้ว">โทรแล้ว (ทั้งหมด)</option>
+            <option value="SOLD">• ขายได้</option>
+            <option value="PENDING">• รอตัดสินใจ</option>
+            <option value="REJECT">• ยังไม่สนใจ</option>
+            <option value="ข้าม">กดข้าม</option>
           </select>
         </div>
         <div>
           <label>4. ค้นหาลูกค้า</label>
-          <input type="text" id="searchInp" oninput="resetAndRender()" placeholder="ค้นหาชื่อลูกค้า / รหัส / เบอร์โทร...">
+          <input type="text" id="searchInp" oninput="resetAndRender()" placeholder="ค้นหาชื่อลูกค้า / รหัส / เบอร์โทร / หมายเหตุ...">
         </div>
       </div>
 
@@ -205,22 +243,47 @@
         สรุปผลการโทร
       </div>
 
-      <!-- สรุปยอดและเปอร์เซ็นต์ -->
+      <!-- แถวที่ 1: สถานะการโทรหลัก -->
       <div class="stats-row">
-        <div class="stat-box">
-          <div class="stat-label">โทรแล้ว</div>
+        <div class="stat-box" id="statCardDone" onclick="filterByStatCard('โทรแล้ว')">
+          <div class="stat-label">โทรแล้วทั้งหมด</div>
           <div class="stat-val" style="color:var(--green);" id="numDone">0</div>
           <div class="stat-pct" style="color:var(--green);" id="pctDone">0%</div>
+          <div class="stat-hint" id="hintDone">คลิกเพื่อดูรายการ</div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box" id="statCardWait" onclick="filterByStatCard('WAIT')">
           <div class="stat-label">ยังไม่โทร</div>
           <div class="stat-val" style="color:var(--primary);" id="numWait">0</div>
           <div class="stat-pct" style="color:var(--primary);" id="pctWait">0%</div>
+          <div class="stat-hint" id="hintWait">คลิกเพื่อดูรายการ</div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box" id="statCardSkip" onclick="filterByStatCard('ข้าม')">
           <div class="stat-label">กดข้าม</div>
           <div class="stat-val" style="color:var(--amber);" id="numSkip">0</div>
           <div class="stat-pct" style="color:var(--amber);" id="pctSkip">0%</div>
+          <div class="stat-hint" id="hintSkip">คลิกเพื่อดูรายการ</div>
+        </div>
+      </div>
+
+      <!-- แถวที่ 2: ผลลัพธ์จากการโทร (อ่านจากหมายเหตุ) -->
+      <div class="stats-row">
+        <div class="stat-box" id="statCardSold" onclick="filterByStatCard('SOLD')">
+          <div class="stat-label">ขายได้</div>
+          <div class="stat-val" style="color:var(--emerald);" id="numSold">0</div>
+          <div class="stat-pct" style="color:var(--emerald);" id="pctSold">0%</div>
+          <div class="stat-hint" id="hintSold">คลิกเพื่อดูรายการ</div>
+        </div>
+        <div class="stat-box" id="statCardPending" onclick="filterByStatCard('PENDING')">
+          <div class="stat-label">รอตัดสินใจ</div>
+          <div class="stat-val" style="color:var(--purple);" id="numPending">0</div>
+          <div class="stat-pct" style="color:var(--purple);" id="pctPending">0%</div>
+          <div class="stat-hint" id="hintPending">คลิกเพื่อดูรายการ</div>
+        </div>
+        <div class="stat-box" id="statCardReject" onclick="filterByStatCard('REJECT')">
+          <div class="stat-label">ยังไม่สนใจ</div>
+          <div class="stat-val" style="color:var(--red);" id="numReject">0</div>
+          <div class="stat-pct" style="color:var(--red);" id="pctReject">0%</div>
+          <div class="stat-hint" id="hintReject">คลิกเพื่อดูรายการ</div>
         </div>
       </div>
 
@@ -234,7 +297,7 @@
     </div>
   </div>
 
-  <!-- หน้าต่างใส่หมายเหตุ -->
+  <!-- หน้าต่างใส่หมายเหตุ + ปุ่มเลือกผลลัพธ์ด่วน -->
   <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -242,14 +305,21 @@
         <button class="btn btn-outline btn-sm" onclick="closeModal()" style="padding:5px 10px;">✕ ปิด</button>
       </div>
       <div style="font-size:14px; color:var(--primary); font-weight:600; margin-bottom:12px;" id="mSub"></div>
-      <textarea id="mTextarea" rows="4" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลที่ข้าม..."></textarea>
+
+      <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน (ระบบจะใส่คำนำหน้าในหมายเหตุให้อัตโนมัติ):</label>
+      <div class="quick-tags" id="quickTagGroup">
+        <button type="button" class="q-btn q-sold" onclick="applyQuickTag('ขายได้')">✓ ขายได้</button>
+        <button type="button" class="q-btn q-pending" onclick="applyQuickTag('รอตัดสินใจ')">⏳ รอตัดสินใจ</button>
+        <button type="button" class="q-btn q-reject" onclick="applyQuickTag('ยังไม่สนใจ')">✕ ยังไม่สนใจ</button>
+      </div>
+
+      <textarea id="mTextarea" rows="4" oninput="syncQuickTagHighlight()" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลเพิ่มเติม..."></textarea>
       <button class="btn btn-primary btn-full" onclick="confirmNote()">บันทึกข้อมูล</button>
       <button class="btn btn-outline btn-full" id="mCancelBtn" onclick="closeModal()" style="margin-top:8px;">ปิดหน้าต่าง</button>
     </div>
   </div>
 
 <script>
-  // *** นำ Web App URL ที่ได้จาก Google Apps Script มาวางแทนที่ตรงนี้ ***
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
 
   let customers = [];
@@ -260,6 +330,14 @@
   let targetStatus = "";
   let forceNote = false;
   let isRestoringState = false;
+
+  function getOutcomeFromNote(note) {
+    const text = String(note || "").trim();
+    if (/^\[?ขายได้\]?/i.test(text)) return "SOLD";
+    if (/^\[?รอตัดสินใจ\]?/i.test(text)) return "PENDING";
+    if (/^\[?ยังไม่สนใจ\]?/i.test(text)) return "REJECT";
+    return "NONE";
+  }
 
   function getStateStorageKey() {
     return `sales_app_state_${encodeURIComponent(salesUser || "default")}`;
@@ -432,7 +510,18 @@
     }
   }
 
-  // ดึงเบอร์โทรจากทั้งคอลัมน์ E และ F แล้วตัดเลขซ้ำให้เหลือเบอร์ละ 1 ปุ่ม
+  function filterByStatCard(targetStatusVal) {
+    const statusSel = document.getElementById("statusFilter");
+    statusSel.value = statusSel.value === targetStatusVal ? "ALL" : targetStatusVal;
+    resetAndRender();
+
+    const grid = document.getElementById("gridContainer");
+    if (grid) {
+      const topOffset = grid.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
+    }
+  }
+
   function extractAllPhones(phoneCol, contactCol) {
     const combinedText = `${phoneCol || ""} ${contactCol || ""}`;
     if (!combinedText.trim()) return [];
@@ -488,6 +577,10 @@
     const skip = groupScope.filter(c => c.status === "ข้าม").length;
     const wait = total - done - skip;
 
+    const sold = groupScope.filter(c => getOutcomeFromNote(c.note) === "SOLD").length;
+    const pending = groupScope.filter(c => getOutcomeFromNote(c.note) === "PENDING").length;
+    const reject = groupScope.filter(c => getOutcomeFromNote(c.note) === "REJECT").length;
+
     document.getElementById("numDone").innerText = done.toLocaleString();
     document.getElementById("numWait").innerText = wait.toLocaleString();
     document.getElementById("numSkip").innerText = skip.toLocaleString();
@@ -496,22 +589,37 @@
     document.getElementById("pctWait").innerText = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
     document.getElementById("pctSkip").innerText = total ? ((skip / total) * 100).toFixed(1) + "%" : "0%";
 
+    document.getElementById("numSold").innerText = sold.toLocaleString();
+    document.getElementById("numPending").innerText = pending.toLocaleString();
+    document.getElementById("numReject").innerText = reject.toLocaleString();
+
+    document.getElementById("pctSold").innerText = done ? ((sold / done) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctPending").innerText = done ? ((pending / done) * 100).toFixed(1) + "%" : "0%";
+    document.getElementById("pctReject").innerText = done ? ((reject / done) * 100).toFixed(1) + "%" : "0%";
+
     const getPriority = (status) => {
-      if (status === "โทรแล้ว") return 2; // โทรแล้ว -> อยู่ท้ายสุด
-      if (status === "ข้าม") return 1;   // ข้าม -> อยู่กลาง
-      return 0;                           // ยังไม่โทร -> อยู่บนสุดก่อน
+      if (status === "โทรแล้ว") return 2;
+      if (status === "ข้าม") return 1;
+      return 0;
     };
 
     currentFiltered = groupScope
       .filter(c => {
-        const matchStatus = statusVal === "ALL"
-          || (statusVal === "WAIT" && c.status !== "โทรแล้ว" && c.status !== "ข้าม")
-          || c.status === statusVal;
+        const outcome = getOutcomeFromNote(c.note);
+        let matchStatus = false;
+        if (statusVal === "ALL") matchStatus = true;
+        else if (statusVal === "WAIT") matchStatus = c.status !== "โทรแล้ว" && c.status !== "ข้าม";
+        else if (statusVal === "SOLD") matchStatus = outcome === "SOLD";
+        else if (statusVal === "PENDING") matchStatus = outcome === "PENDING";
+        else if (statusVal === "REJECT") matchStatus = outcome === "REJECT";
+        else matchStatus = c.status === statusVal;
+
         const matchText = !keyword
           || String(c.name).toLowerCase().includes(keyword)
           || String(c.id).toLowerCase().includes(keyword)
           || String(c.phoneRaw).includes(keyword)
-          || String(c.contactRaw).toLowerCase().includes(keyword);
+          || String(c.contactRaw).toLowerCase().includes(keyword)
+          || String(c.note).toLowerCase().includes(keyword);
         return matchStatus && matchText;
       })
       .sort((a, b) => {
@@ -525,12 +633,25 @@
     for (let i = 0; i < sliceToShow.length; i++) {
       const c = sliceToShow[i];
       const phones = extractAllPhones(c.phoneRaw, c.contactRaw);
+      const outcome = getOutcomeFromNote(c.note);
+
       let badge = `<span class="pill pill-wait">ยังไม่โทร</span>`;
       let cardStyle = "card";
 
       if (c.status === "โทรแล้ว") {
-        badge = `<span class="pill pill-done">โทรแล้ว • ${c.caller}</span>`;
-        cardStyle += " is-done";
+        if (outcome === "SOLD") {
+          badge = `<span class="pill pill-sold">ขายได้ • ${c.caller}</span>`;
+          cardStyle += " is-sold";
+        } else if (outcome === "PENDING") {
+          badge = `<span class="pill pill-pending">รอตัดสินใจ • ${c.caller}</span>`;
+          cardStyle += " is-pending";
+        } else if (outcome === "REJECT") {
+          badge = `<span class="pill pill-reject">ยังไม่สนใจ • ${c.caller}</span>`;
+          cardStyle += " is-reject";
+        } else {
+          badge = `<span class="pill pill-done">โทรแล้ว • ${c.caller}</span>`;
+          cardStyle += " is-done";
+        }
       } else if (c.status === "ข้าม") {
         badge = `<span class="pill pill-skip">ข้าม • ${c.caller}</span>`;
         cardStyle += " is-skip";
@@ -589,6 +710,38 @@
     } else {
       loadWrap.style.display = "none";
     }
+
+    const statStates = [
+      { card: "statCardDone", hint: "hintDone", activeClass: " active-done", key: "โทรแล้ว" },
+      { card: "statCardWait", hint: "hintWait", activeClass: " active-wait", key: "WAIT" },
+      { card: "statCardSkip", hint: "hintSkip", activeClass: " active-skip", key: "ข้าม" },
+      { card: "statCardSold", hint: "hintSold", activeClass: " active-sold", key: "SOLD" },
+      { card: "statCardPending", hint: "hintPending", activeClass: " active-pending", key: "PENDING" },
+      { card: "statCardReject", hint: "hintReject", activeClass: " active-reject", key: "REJECT" }
+    ];
+
+    statStates.forEach(s => {
+      const isMatch = statusVal === s.key;
+      document.getElementById(s.card).className = "stat-box" + (isMatch ? s.activeClass : "");
+      document.getElementById(s.hint).innerText = isMatch ? "กำลังกรองอยู่ (คลิกเพื่อดูทั้งหมด)" : "คลิกเพื่อดูรายการ";
+    });
+  }
+
+  function applyQuickTag(label) {
+    const textarea = document.getElementById("mTextarea");
+    const stripped = textarea.value.replace(/^\[(ขายได้|รอตัดสินใจ|ยังไม่สนใจ)\]\s*/i, "");
+    textarea.value = `[${label}] ${stripped}`;
+    syncQuickTagHighlight();
+    textarea.focus();
+  }
+
+  function syncQuickTagHighlight() {
+    const val = document.getElementById("mTextarea").value.trim();
+    const btns = document.querySelectorAll("#quickTagGroup .q-btn");
+    btns.forEach(b => b.classList.remove("selected"));
+    if (/^\[?ขายได้\]?/i.test(val)) btns[0].classList.add("selected");
+    else if (/^\[?รอตัดสินใจ\]?/i.test(val)) btns[1].classList.add("selected");
+    else if (/^\[?ยังไม่สนใจ\]?/i.test(val)) btns[2].classList.add("selected");
   }
 
   function onCallClick(row) {
@@ -599,7 +752,7 @@
     sendUpdateToSheet(row, "โทรแล้ว", item.note);
 
     if (!item.note) {
-      openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (กรุณาใส่หมายเหตุ)");
+      openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (เลือกผลลัพธ์และใส่หมายเหตุ)");
     }
   }
 
@@ -621,6 +774,8 @@
     document.getElementById("mTitle").innerText = title;
     document.getElementById("mSub").innerText = `${item.id} - ${item.name}`;
     document.getElementById("mTextarea").value = item.note || "";
+    document.getElementById("quickTagGroup").style.display = status === "ข้าม" ? "none" : "grid";
+    syncQuickTagHighlight();
     document.getElementById("mCancelBtn").style.display = "inline-flex";
     document.getElementById("noteModal").style.display = "flex";
     setTimeout(() => document.getElementById("mTextarea").focus(), 100);
