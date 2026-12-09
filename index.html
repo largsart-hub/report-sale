@@ -518,6 +518,17 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000; // ออโต้รีเฟรชทุก 10 นาที
   let lastBigScreenRefreshTime = "";
 
+  function normalizeStatus(item) {
+    const raw = String((item && item.status) || "").trim();
+    if (raw === "ข้าม") return "ข้าม";
+    if (raw === "โทรแล้ว") return "โทรแล้ว";
+    // หากมีผลลัพธ์ในหมายเหตุหรือมีจำนวนชิ้น ถือว่าดำเนินการ/โทรแล้ว
+    if (getOutcomeFromItem(item) !== "NONE" || Number(item && item.qty) > 0) {
+      return "โทรแล้ว";
+    }
+    return "WAIT";
+  }
+
   function getOutcomeFromItem(item) {
     if (Number(item && item.qty) > 0) return "SOLD";
     const text = String((item && item.note) || "").trim();
@@ -532,7 +543,6 @@
     const colQty = Number(item.qty);
     if (colQty > 0) return colQty;
 
-    // รองรับข้อมูลเก่าที่เคยบันทึกตัวเลขไว้ในหมายเหตุ
     const text = String(item.note || "").trim();
     if (!/^\[?ขายได้/i.test(text)) return 0;
     const match = text.match(/(\d+)\s*(?:ชิ้น|กล่อง|ชุด|ตัว|อัน|ใบ)?/i);
@@ -785,9 +795,9 @@
     });
 
     const total = groupScope.length;
-    const done = groupScope.filter(c => c.status === "โทรแล้ว").length;
-    const skip = groupScope.filter(c => c.status === "ข้าม").length;
-    const wait = total - done - skip;
+    const done = groupScope.filter(c => normalizeStatus(c) === "โทรแล้ว").length;
+    const skip = groupScope.filter(c => normalizeStatus(c) === "ข้าม").length;
+    const wait = Math.max(0, total - done - skip);
 
     const soldItems = groupScope.filter(c => getOutcomeFromItem(c) === "SOLD");
     const sold = soldItems.length;
@@ -800,9 +810,9 @@
     const pWait = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
     const pSkip = total ? ((skip / total) * 100).toFixed(1) + "%" : "0%";
 
-    const pSold = done ? ((sold / done) * 100).toFixed(1) + "%" : "0%";
-    const pPending = done ? ((pending / done) * 100).toFixed(1) + "%" : "0%";
-    const pReject = done ? ((reject / done) * 100).toFixed(1) + "%" : "0%";
+    const pSold = total ? ((sold / total) * 100).toFixed(1) + "%" : "0%";
+    const pPending = total ? ((pending / total) * 100).toFixed(1) + "%" : "0%";
+    const pReject = total ? ((reject / total) * 100).toFixed(1) + "%" : "0%";
 
     document.getElementById("numDone").innerText = done.toLocaleString();
     document.getElementById("numWait").innerText = wait.toLocaleString();
@@ -821,22 +831,23 @@
     document.getElementById("pctPending").innerText = pPending;
     document.getElementById("pctReject").innerText = pReject;
 
-    const getPriority = (status) => {
-      if (status === "โทรแล้ว") return 2;
-      if (status === "ข้าม") return 1;
+    const getPriority = (normStatus) => {
+      if (normStatus === "โทรแล้ว") return 2;
+      if (normStatus === "ข้าม") return 1;
       return 0;
     };
 
     currentFiltered = groupScope
       .filter(c => {
+        const normStatus = normalizeStatus(c);
         const outcome = getOutcomeFromItem(c);
         let matchStatus = false;
         if (statusVal === "ALL") matchStatus = true;
-        else if (statusVal === "WAIT") matchStatus = c.status !== "โทรแล้ว" && c.status !== "ข้าม";
+        else if (statusVal === "WAIT") matchStatus = normStatus === "WAIT";
         else if (statusVal === "SOLD") matchStatus = outcome === "SOLD";
         else if (statusVal === "PENDING") matchStatus = outcome === "PENDING";
         else if (statusVal === "REJECT") matchStatus = outcome === "REJECT";
-        else matchStatus = c.status === statusVal;
+        else matchStatus = normStatus === statusVal;
 
         const matchText = !keyword
           || String(c.name).toLowerCase().includes(keyword)
@@ -847,7 +858,7 @@
         return matchStatus && matchText;
       })
       .sort((a, b) => {
-        const pDiff = getPriority(a.status) - getPriority(b.status);
+        const pDiff = getPriority(normalizeStatus(a)) - getPriority(normalizeStatus(b));
         return pDiff !== 0 ? pDiff : a.row - b.row;
       });
 
@@ -857,13 +868,14 @@
     for (let i = 0; i < sliceToShow.length; i++) {
       const c = sliceToShow[i];
       const phones = extractAllPhones(c.phoneRaw, c.contactRaw);
+      const normStatus = normalizeStatus(c);
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
 
       let badge = `<span class="pill pill-wait">ยังไม่โทร</span>`;
       let cardStyle = "card";
 
-      if (c.status === "โทรแล้ว") {
+      if (normStatus === "โทรแล้ว") {
         if (outcome === "SOLD") {
           badge = `<span class="pill pill-sold">ขายได้ (${soldQty} ชิ้น) • ${c.caller}</span>`;
           cardStyle += " is-sold";
@@ -877,7 +889,7 @@
           badge = `<span class="pill pill-done">โทรแล้ว • ${c.caller}</span>`;
           cardStyle += " is-done";
         }
-      } else if (c.status === "ข้าม") {
+      } else if (normStatus === "ข้าม") {
         badge = `<span class="pill pill-skip">ข้าม • ${c.caller}</span>`;
         cardStyle += " is-skip";
       }
@@ -1030,7 +1042,7 @@
     document.getElementById("bsPctReject").innerText = pReject;
 
     const notedItems = groupScope
-      .filter(c => c.note || c.status === "โทรแล้ว" || c.status === "ข้าม" || Number(c.qty) > 0)
+      .filter(c => normalizeStatus(c) !== "WAIT" || c.note || Number(c.qty) > 0)
       .sort((a, b) => b.row - a.row)
       .slice(0, 100);
 
@@ -1041,15 +1053,16 @@
     }
 
     tbody.innerHTML = notedItems.map(c => {
+      const normStatus = normalizeStatus(c);
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
-      let statusLabel = c.status || "ยังไม่โทร";
+      let statusLabel = normStatus === "WAIT" ? "ยังไม่โทร" : normStatus;
       let statusColor = "#94a3b8";
       if (outcome === "SOLD") { statusLabel = `ขายได้ (${soldQty} ชิ้น)`; statusColor = "#34d399"; }
       else if (outcome === "PENDING") { statusLabel = "รอตัดสินใจ"; statusColor = "#c084fc"; }
       else if (outcome === "REJECT") { statusLabel = "ยังไม่สนใจ"; statusColor = "#f87171"; }
-      else if (c.status === "โทรแล้ว") { statusLabel = "โทรแล้ว"; statusColor = "#4ade80"; }
-      else if (c.status === "ข้าม") { statusLabel = "ข้าม"; statusColor = "#fbbf24"; }
+      else if (normStatus === "โทรแล้ว") { statusLabel = "โทรแล้ว"; statusColor = "#4ade80"; }
+      else if (normStatus === "ข้าม") { statusLabel = "ข้าม"; statusColor = "#fbbf24"; }
 
       return `
         <tr>
@@ -1277,7 +1290,7 @@
   }
 
   function checkUnfinishedNote() {
-    const missing = customers.find(c => c.status === "โทรแล้ว" && c.caller === salesUser && !c.note && !(Number(c.qty) > 0));
+    const missing = customers.find(c => normalizeStatus(c) === "โทรแล้ว" && c.caller === salesUser && !c.note && !(Number(c.qty) > 0));
     if (missing) {
       openNoteModal(missing, "โทรแล้ว", true, "ค้างบันทึกหมายเหตุจากสายล่าสุด");
     }
