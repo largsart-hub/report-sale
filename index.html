@@ -99,6 +99,10 @@
     .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 22px; font-weight: 700; margin: 2px 0; }
     .stat-pct { font-size: 12px; font-weight: 600; }
+    .stat-sub-badge {
+      display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 12px;
+      background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 700;
+    }
     .stat-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     /* Responsive Grid */
@@ -152,7 +156,7 @@
       border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
     }
     .quick-tags {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
     }
     .q-btn {
       padding: 9px 6px; border-radius: 9px; font-size: 13px; font-weight: 700;
@@ -165,6 +169,17 @@
     .q-btn.q-pending.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
     .q-btn.q-reject { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
     .q-btn.q-reject.selected { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .qty-box {
+      display: none; align-items: center; gap: 10px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .qty-box label { margin: 0; color: #065f46; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .qty-box input {
+      margin: 0; padding: 7px 10px; width: 105px; text-align: center;
+      font-weight: 700; font-size: 16px; border-color: #34d399; background: #fff;
+    }
 
     /* โหมดพรีวิวจอใหญ่ ขนาด 16:9 พอดีกรอบ */
     .bigscreen-overlay {
@@ -207,6 +222,7 @@
     }
     .bs-stat-name { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; color: #cbd5e1; }
     .bs-stat-num { font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.05; }
+    .bs-stat-sub { font-size: clamp(12px, 1.05vw, 15px); font-weight: 700; color: #6ee7b7; margin-top: 2px; }
     .bs-stat-pct { font-size: clamp(14px, 1.3vw, 18px); font-weight: 700; padding: 3px 10px; border-radius: 9px; background: rgba(255,255,255,0.06); }
 
     .bs-table-box {
@@ -325,12 +341,13 @@
         </div>
       </div>
 
-      <!-- แถวที่ 2: ผลลัพธ์จากการโทร (อ่านจากหมายเหตุ) -->
+      <!-- แถวที่ 2: ผลลัพธ์จากการโทร -->
       <div class="stats-row">
         <div class="stat-box" id="statCardSold" onclick="filterByStatCard('SOLD')">
           <div class="stat-label">ขายได้</div>
           <div class="stat-val" style="color:var(--emerald);" id="numSold">0</div>
           <div class="stat-pct" style="color:var(--emerald);" id="pctSold">0%</div>
+          <div class="stat-sub-badge" id="qtySoldBadge">รวม 0 ชิ้น</div>
           <div class="stat-hint" id="hintSold">คลิกเพื่อดูรายการ</div>
         </div>
         <div class="stat-box" id="statCardPending" onclick="filterByStatCard('PENDING')">
@@ -403,12 +420,13 @@
           </div>
         </div>
 
-        <!-- สรุป 3 ผลลัพธ์จากหมายเหตุ -->
+        <!-- สรุป 3 ผลลัพธ์ -->
         <div class="bs-stats-grid">
           <div class="bs-stat-card">
             <div>
               <div class="bs-stat-name">ขายได้</div>
               <div class="bs-stat-num" style="color:#34d399;" id="bsNumSold">0</div>
+              <div class="bs-stat-sub" id="bsQtySold">รวม 0 ชิ้น</div>
             </div>
             <div class="bs-stat-pct" style="color:#34d399;" id="bsPctSold">0%</div>
           </div>
@@ -437,7 +455,7 @@
             <tr>
               <th style="width:24%;">ลูกค้า</th>
               <th style="width:16%;">เขต / ประเภท</th>
-              <th style="width:16%;">สถานะ</th>
+              <th style="width:16%;">สถานะ / จำนวน</th>
               <th style="width:14%;">ผู้บันทึก</th>
               <th style="width:30%;">หมายเหตุ / เหตุผล</th>
             </tr>
@@ -448,7 +466,7 @@
     </div>
   </div>
 
-  <!-- หน้าต่างใส่หมายเหตุ + ปุ่มเลือกผลลัพธ์ด่วน -->
+  <!-- หน้าต่างใส่หมายเหตุ + ปุ่มเลือกผลลัพธ์ด่วน + ช่องจำนวนชิ้น (คอลัมน์ N) -->
   <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -457,14 +475,21 @@
       </div>
       <div style="font-size:14px; color:var(--primary); font-weight:600; margin-bottom:12px;" id="mSub"></div>
 
-      <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน (ระบบจะใส่คำนำหน้าในหมายเหตุให้อัตโนมัติ):</label>
+      <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน:</label>
       <div class="quick-tags" id="quickTagGroup">
-        <button type="button" class="q-btn q-sold" onclick="applyQuickTag('ขายได้')">✓ ขายได้</button>
-        <button type="button" class="q-btn q-pending" onclick="applyQuickTag('รอตัดสินใจ')">⏳ รอตัดสินใจ</button>
-        <button type="button" class="q-btn q-reject" onclick="applyQuickTag('ยังไม่สนใจ')">✕ ยังไม่สนใจ</button>
+        <button type="button" class="q-btn q-sold" onclick="selectOutcomeOption('SOLD')">✓ ขายได้</button>
+        <button type="button" class="q-btn q-pending" onclick="selectOutcomeOption('PENDING')">⏳ รอตัดสินใจ</button>
+        <button type="button" class="q-btn q-reject" onclick="selectOutcomeOption('REJECT')">✕ ยังไม่สนใจ</button>
       </div>
 
-      <textarea id="mTextarea" rows="4" oninput="syncQuickTagHighlight()" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลเพิ่มเติม..."></textarea>
+      <!-- ช่องกรอกจำนวนชิ้น จะแสดงเฉพาะเมื่อเลือก ขายได้ -->
+      <div class="qty-box" id="soldQtyRow">
+        <label for="soldQtyInp">📦 จำนวนชิ้น (คอลัมน์ N):</label>
+        <input type="number" id="soldQtyInp" min="1" step="1" placeholder="0">
+        <span style="font-size:13px; font-weight:700; color:#065f46;">ชิ้น</span>
+      </div>
+
+      <textarea id="mTextarea" rows="4" oninput="syncOutcomeFromText()" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลเพิ่มเติม..."></textarea>
       <button class="btn btn-primary btn-full" onclick="confirmNote()">บันทึกข้อมูล</button>
       <button class="btn btn-outline btn-full" id="mCancelBtn" onclick="closeModal()" style="margin-top:8px;">ปิดหน้าต่าง</button>
     </div>
@@ -481,6 +506,7 @@
   let targetStatus = "";
   let forceNote = false;
   let isRestoringState = false;
+  let selectedOutcome = "NONE";
 
   // ตัวแปรโหมดจอใหญ่
   let isBigScreenOpen = false;
@@ -492,12 +518,25 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000; // ออโต้รีเฟรชทุก 10 นาที
   let lastBigScreenRefreshTime = "";
 
-  function getOutcomeFromNote(note) {
-    const text = String(note || "").trim();
-    if (/^\[?ขายได้\]?/i.test(text)) return "SOLD";
+  function getOutcomeFromItem(item) {
+    if (Number(item && item.qty) > 0) return "SOLD";
+    const text = String((item && item.note) || "").trim();
+    if (/^\[?ขายได้/i.test(text)) return "SOLD";
     if (/^\[?รอตัดสินใจ\]?/i.test(text)) return "PENDING";
     if (/^\[?ยังไม่สนใจ\]?/i.test(text)) return "REJECT";
     return "NONE";
+  }
+
+  function getQtyFromItem(item) {
+    if (!item) return 0;
+    const colQty = Number(item.qty);
+    if (colQty > 0) return colQty;
+
+    // รองรับข้อมูลเก่าที่เคยบันทึกตัวเลขไว้ในหมายเหตุ
+    const text = String(item.note || "").trim();
+    if (!/^\[?ขายได้/i.test(text)) return 0;
+    const match = text.match(/(\d+)\s*(?:ชิ้น|กล่อง|ชุด|ตัว|อัน|ใบ)?/i);
+    return match ? Math.max(1, parseInt(match[1], 10)) : 1;
   }
 
   function getStateStorageKey() {
@@ -750,9 +789,12 @@
     const skip = groupScope.filter(c => c.status === "ข้าม").length;
     const wait = total - done - skip;
 
-    const sold = groupScope.filter(c => getOutcomeFromNote(c.note) === "SOLD").length;
-    const pending = groupScope.filter(c => getOutcomeFromNote(c.note) === "PENDING").length;
-    const reject = groupScope.filter(c => getOutcomeFromNote(c.note) === "REJECT").length;
+    const soldItems = groupScope.filter(c => getOutcomeFromItem(c) === "SOLD");
+    const sold = soldItems.length;
+    const totalSoldQty = soldItems.reduce((sum, item) => sum + getQtyFromItem(item), 0);
+
+    const pending = groupScope.filter(c => getOutcomeFromItem(c) === "PENDING").length;
+    const reject = groupScope.filter(c => getOutcomeFromItem(c) === "REJECT").length;
 
     const pDone = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
     const pWait = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
@@ -771,6 +813,7 @@
     document.getElementById("pctSkip").innerText = pSkip;
 
     document.getElementById("numSold").innerText = sold.toLocaleString();
+    document.getElementById("qtySoldBadge").innerText = `รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
     document.getElementById("numPending").innerText = pending.toLocaleString();
     document.getElementById("numReject").innerText = reject.toLocaleString();
 
@@ -786,7 +829,7 @@
 
     currentFiltered = groupScope
       .filter(c => {
-        const outcome = getOutcomeFromNote(c.note);
+        const outcome = getOutcomeFromItem(c);
         let matchStatus = false;
         if (statusVal === "ALL") matchStatus = true;
         else if (statusVal === "WAIT") matchStatus = c.status !== "โทรแล้ว" && c.status !== "ข้าม";
@@ -814,14 +857,15 @@
     for (let i = 0; i < sliceToShow.length; i++) {
       const c = sliceToShow[i];
       const phones = extractAllPhones(c.phoneRaw, c.contactRaw);
-      const outcome = getOutcomeFromNote(c.note);
+      const outcome = getOutcomeFromItem(c);
+      const soldQty = getQtyFromItem(c);
 
       let badge = `<span class="pill pill-wait">ยังไม่โทร</span>`;
       let cardStyle = "card";
 
       if (c.status === "โทรแล้ว") {
         if (outcome === "SOLD") {
-          badge = `<span class="pill pill-sold">ขายได้ • ${c.caller}</span>`;
+          badge = `<span class="pill pill-sold">ขายได้ (${soldQty} ชิ้น) • ${c.caller}</span>`;
           cardStyle += " is-sold";
         } else if (outcome === "PENDING") {
           badge = `<span class="pill pill-pending">รอตัดสินใจ • ${c.caller}</span>`;
@@ -908,7 +952,7 @@
     });
 
     if (isBigScreenOpen) {
-      renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject);
+      renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject);
     }
   }
 
@@ -963,7 +1007,7 @@
     document.getElementById("bigScreenOverlay").style.display = "none";
   }
 
-  function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
+  function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
     const refreshInfo = lastBigScreenRefreshTime
       ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
       : " | ออโต้รีเฟรชทุก 10 นาที";
@@ -977,7 +1021,8 @@
     document.getElementById("bsPctWait").innerText = pWait;
     document.getElementById("bsPctSkip").innerText = pSkip;
 
-    document.getElementById("bsNumSold").innerText = sold.toLocaleString();
+    document.getElementById("bsNumSold").innerText = `${sold.toLocaleString()} ราย`;
+    document.getElementById("bsQtySold").innerText = `รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
     document.getElementById("bsNumPending").innerText = pending.toLocaleString();
     document.getElementById("bsNumReject").innerText = reject.toLocaleString();
     document.getElementById("bsPctSold").innerText = pSold;
@@ -985,7 +1030,7 @@
     document.getElementById("bsPctReject").innerText = pReject;
 
     const notedItems = groupScope
-      .filter(c => c.note || c.status === "โทรแล้ว" || c.status === "ข้าม")
+      .filter(c => c.note || c.status === "โทรแล้ว" || c.status === "ข้าม" || Number(c.qty) > 0)
       .sort((a, b) => b.row - a.row)
       .slice(0, 100);
 
@@ -996,10 +1041,11 @@
     }
 
     tbody.innerHTML = notedItems.map(c => {
-      const outcome = getOutcomeFromNote(c.note);
+      const outcome = getOutcomeFromItem(c);
+      const soldQty = getQtyFromItem(c);
       let statusLabel = c.status || "ยังไม่โทร";
       let statusColor = "#94a3b8";
-      if (outcome === "SOLD") { statusLabel = "ขายได้"; statusColor = "#34d399"; }
+      if (outcome === "SOLD") { statusLabel = `ขายได้ (${soldQty} ชิ้น)`; statusColor = "#34d399"; }
       else if (outcome === "PENDING") { statusLabel = "รอตัดสินใจ"; statusColor = "#c084fc"; }
       else if (outcome === "REJECT") { statusLabel = "ยังไม่สนใจ"; statusColor = "#f87171"; }
       else if (c.status === "โทรแล้ว") { statusLabel = "โทรแล้ว"; statusColor = "#4ade80"; }
@@ -1070,21 +1116,53 @@
     autoScrollSpeed = parseFloat(document.getElementById("scrollSpeedSel").value) || 1.6;
   }
 
-  function applyQuickTag(label) {
-    const textarea = document.getElementById("mTextarea");
-    const stripped = textarea.value.replace(/^\[(ขายได้|รอตัดสินใจ|ยังไม่สนใจ)\]\s*/i, "");
-    textarea.value = `[${label}] ${stripped}`;
-    syncQuickTagHighlight();
-    textarea.focus();
+  function updateOutcomeUiState() {
+    const btns = document.querySelectorAll("#quickTagGroup .q-btn");
+    const qtyRow = document.getElementById("soldQtyRow");
+    const qtyInp = document.getElementById("soldQtyInp");
+
+    btns.forEach(b => b.classList.remove("selected"));
+    if (selectedOutcome === "SOLD") {
+      btns[0].classList.add("selected");
+      qtyRow.style.display = "flex";
+      const cur = parseInt(qtyInp.value, 10);
+      if (!cur || cur < 1) qtyInp.value = 1;
+    } else if (selectedOutcome === "PENDING") {
+      btns[1].classList.add("selected");
+      qtyRow.style.display = "none";
+      qtyInp.value = "";
+    } else if (selectedOutcome === "REJECT") {
+      btns[2].classList.add("selected");
+      qtyRow.style.display = "none";
+      qtyInp.value = "";
+    } else {
+      qtyRow.style.display = "none";
+      qtyInp.value = "";
+    }
   }
 
-  function syncQuickTagHighlight() {
+  function selectOutcomeOption(outcome) {
+    selectedOutcome = outcome;
+    updateOutcomeUiState();
+    if (outcome === "SOLD") {
+      const qtyInp = document.getElementById("soldQtyInp");
+      qtyInp.focus();
+      qtyInp.select();
+    } else {
+      document.getElementById("mTextarea").focus();
+    }
+  }
+
+  function syncOutcomeFromText() {
     const val = document.getElementById("mTextarea").value.trim();
-    const btns = document.querySelectorAll("#quickTagGroup .q-btn");
-    btns.forEach(b => b.classList.remove("selected"));
-    if (/^\[?ขายได้\]?/i.test(val)) btns[0].classList.add("selected");
-    else if (/^\[?รอตัดสินใจ\]?/i.test(val)) btns[1].classList.add("selected");
-    else if (/^\[?ยังไม่สนใจ\]?/i.test(val)) btns[2].classList.add("selected");
+    if (/^\[?ขายได้/i.test(val)) {
+      selectedOutcome = "SOLD";
+    } else if (/^\[?รอตัดสินใจ\]?/i.test(val)) {
+      selectedOutcome = "PENDING";
+    } else if (/^\[?ยังไม่สนใจ\]?/i.test(val)) {
+      selectedOutcome = "REJECT";
+    }
+    updateOutcomeUiState();
   }
 
   function onCallClick(row) {
@@ -1092,7 +1170,7 @@
     item.status = "โทรแล้ว";
     item.caller = salesUser;
     renderUI();
-    sendUpdateToSheet(row, "โทรแล้ว", item.note);
+    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
 
     if (!item.note) {
       openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (เลือกผลลัพธ์และใส่หมายเหตุ)");
@@ -1117,11 +1195,29 @@
     document.getElementById("mTitle").innerText = title;
     document.getElementById("mSub").innerText = `${item.id} - ${item.name}`;
     document.getElementById("mTextarea").value = item.note || "";
+
+    const existingOutcome = getOutcomeFromItem(item);
+    selectedOutcome = existingOutcome;
+    document.getElementById("soldQtyInp").value = existingOutcome === "SOLD" ? (getQtyFromItem(item) || 1) : "";
     document.getElementById("quickTagGroup").style.display = status === "ข้าม" ? "none" : "grid";
-    syncQuickTagHighlight();
+
+    if (status === "ข้าม") {
+      selectedOutcome = "NONE";
+      document.getElementById("soldQtyRow").style.display = "none";
+      document.getElementById("soldQtyInp").value = "";
+    } else {
+      updateOutcomeUiState();
+    }
+
     document.getElementById("mCancelBtn").style.display = "inline-flex";
     document.getElementById("noteModal").style.display = "flex";
-    setTimeout(() => document.getElementById("mTextarea").focus(), 100);
+    setTimeout(() => {
+      if (selectedOutcome === "SOLD") {
+        document.getElementById("soldQtyInp").focus();
+      } else {
+        document.getElementById("mTextarea").focus();
+      }
+    }, 100);
   }
 
   function closeModal() {
@@ -1136,22 +1232,28 @@
     }
 
     const text = document.getElementById("mTextarea").value.trim();
-    if (forceNote && !text) {
-      alert("กรุณากรอกหมายเหตุก่อนบันทึก หรือกดปุ่มปิดหากยังไม่ต้องการบันทึก");
+    const rawQty = parseInt(document.getElementById("soldQtyInp").value, 10);
+    const finalQty = (targetStatus !== "ข้าม" && selectedOutcome === "SOLD")
+      ? (rawQty > 0 ? rawQty : 1)
+      : 0;
+
+    if (forceNote && !text && finalQty <= 0) {
+      alert("กรุณากรอกหมายเหตุหรือจำนวนชิ้นก่อนบันทึก หรือกดปุ่มปิดหากยังไม่ต้องการบันทึก");
       return;
     }
 
     targetItem.status = targetStatus;
     targetItem.note = text;
     targetItem.caller = salesUser;
+    targetItem.qty = finalQty;
 
     const itemToSave = targetItem;
     closeModal();
     renderUI();
-    sendUpdateToSheet(itemToSave.row, targetStatus, text);
+    sendUpdateToSheet(itemToSave.row, targetStatus, text, finalQty);
   }
 
-  async function sendUpdateToSheet(row, status, note) {
+  async function sendUpdateToSheet(row, status, note, qty = 0) {
     const statusEl = document.getElementById("syncStatus");
     statusEl.innerText = "กำลังบันทึก...";
     try {
@@ -1163,7 +1265,8 @@
           row: Number(row),
           status: status === "ข้าม" ? "ข้าม" : "โทรแล้ว",
           note: String(note || ""),
-          salesName: String(salesUser || "")
+          salesName: String(salesUser || ""),
+          qty: Number(qty) || 0
         })
       });
       const data = await res.json();
@@ -1174,7 +1277,7 @@
   }
 
   function checkUnfinishedNote() {
-    const missing = customers.find(c => c.status === "โทรแล้ว" && c.caller === salesUser && !c.note);
+    const missing = customers.find(c => c.status === "โทรแล้ว" && c.caller === salesUser && !c.note && !(Number(c.qty) > 0));
     if (missing) {
       openNoteModal(missing, "โทรแล้ว", true, "ค้างบันทึกหมายเหตุจากสายล่าสุด");
     }
