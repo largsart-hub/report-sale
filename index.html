@@ -638,7 +638,7 @@
       </div>
       <div style="font-size:14px; color:#15803d; font-weight:700; margin-bottom:12px;" id="mSub"></div>
 
-      <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน:</label>
+      <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน (เปลี่ยนคีย์นำหน้าอัตโนมัติ):</label>
       <div class="quick-tags" id="quickTagGroup">
         <button type="button" class="q-btn q-sold" onclick="selectOutcomeOption('SOLD')">🎁 ขายได้</button>
         <button type="button" class="q-btn q-pending" onclick="selectOutcomeOption('PENDING')">🕯️ รอตัดสินใจ</button>
@@ -681,6 +681,34 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000;
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
+
+  const OUTCOME_TAG_MAP = {
+    SOLD: "[ขายได้]",
+    PENDING: "[รอตัดสินใจ]",
+    REJECT: "[ยังไม่สนใจ]"
+  };
+
+  function applyOutcomeTagToTextarea(outcome) {
+    const tag = OUTCOME_TAG_MAP[outcome];
+    if (!tag) return;
+    const ta = document.getElementById("mTextarea");
+    if (!ta) return;
+
+    const cur = ta.value;
+    const leadingSpaceMatch = cur.match(/^\s*/);
+    const leadingSpace = leadingSpaceMatch ? leadingSpaceMatch[0] : "";
+    const trimmed = cur.trim();
+
+    // ถอดคีย์นำหน้าเดิมออกก่อนหากมี ([ขายได้], [รอตัดสินใจ], [ยังไม่สนใจ], ขายได้, รอตัดสินใจ, ยังไม่สนใจ)
+    const stripped = trimmed.replace(
+      /^(?:\[(?:ขายได้|รอตัดสินใจ|ยังไม่สนใจ)\]|(?:ขายได้|รอตัดสินใจ|ยังไม่สนใจ))\s*/i,
+      ""
+    );
+
+    ta.value = stripped
+      ? `${leadingSpace}${tag} ${stripped}`
+      : `${leadingSpace}${tag} `;
+  }
 
   function applyTopbarCollapseState(collapsed) {
     const bar = document.getElementById("mainTopbar");
@@ -804,11 +832,11 @@
   }
 
   function getOutcomeFromItem(item) {
-    if (Number(item && item.qty) > 0) return "SOLD";
     const text = String((item && item.note) || "").trim();
     if (/^\[?ขายได้/i.test(text)) return "SOLD";
     if (/^\[?รอตัดสินใจ\]?/i.test(text)) return "PENDING";
     if (/^\[?ยังไม่สนใจ\]?/i.test(text)) return "REJECT";
+    if (Number(item && item.qty) > 0) return "SOLD";
     return "NONE";
   }
 
@@ -1463,6 +1491,7 @@
 
   function selectOutcomeOption(outcome) {
     selectedOutcome = outcome;
+    applyOutcomeTagToTextarea(outcome);
     updateOutcomeUiState();
     if (outcome === "SOLD") {
       const qtyInp = document.getElementById("soldQtyInp");
