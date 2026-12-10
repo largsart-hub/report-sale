@@ -41,13 +41,45 @@
     .topbar {
       background: linear-gradient(135deg, #14532d 0%, #166534 55%, #1e3a2f 100%);
       border-bottom: 3px solid #f59e0b;
-      padding: 14px 20px; position: sticky; top: 0; z-index: 50;
+      padding: 12px 18px; position: sticky; top: 0; z-index: 50;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       box-shadow: 0 4px 14px rgba(20, 83, 45, 0.18);
+      transition: padding 0.18s ease;
     }
+    .topbar-left { display: flex; flex-direction: column; gap: 1px; }
     .topbar-title { font-weight: 800; font-size: 18px; color: #ffffff; display: flex; align-items: center; gap: 6px; }
     .topbar-sub { font-size: 13px; color: #fde68a; }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* โหมดย่อแถบด้านบน */
+    .topbar.is-collapsed {
+      padding: 6px 14px;
+      border-bottom-width: 2px;
+    }
+    .topbar.is-collapsed .topbar-left,
+    .topbar.is-collapsed .top-actions .collapsible-btn {
+      display: none;
+    }
+    .topbar.is-collapsed .top-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mini-summary {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fef3c7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar.is-collapsed .mini-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .topbar .btn-outline {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(253, 230, 138, 0.45);
@@ -64,6 +96,14 @@
       border: 1px solid rgba(254, 202, 202, 0.45);
       color: #fecaca;
     }
+    .btn-collapse {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      color: #fef08a;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .btn-collapse:hover { background: rgba(251, 191, 36, 0.28); }
 
     /* Container */
     .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
@@ -393,16 +433,18 @@
 
   <!-- หน้าหลัก -->
   <div id="mainView" style="display:none;">
-    <div class="topbar no-print">
-      <div>
+    <div class="topbar no-print" id="mainTopbar">
+      <div class="topbar-left">
         <div class="topbar-title" id="salesNameLabel">🎄 เซลล์: -</div>
         <div class="topbar-sub" id="syncStatus">❄️ พร้อมใช้งาน</div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)">↻ รีเฟรช</button>
-        <button class="btn btn-outline btn-sm" onclick="openBigScreen()">🎄 จอใหญ่</button>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
-        <button class="btn btn-logout btn-sm" onclick="doLogout()">ออก</button>
+        <span class="mini-summary" id="miniTopSummary">🎄 -</span>
+        <button class="btn btn-outline btn-sm collapsible-btn" onclick="fetchData(false, true)">↻ รีเฟรช</button>
+        <button class="btn btn-outline btn-sm collapsible-btn" onclick="openBigScreen()">🎄 จอใหญ่</button>
+        <button class="btn btn-primary btn-sm collapsible-btn" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
+        <button class="btn btn-logout btn-sm collapsible-btn" onclick="doLogout()">ออก</button>
+        <button class="btn btn-collapse btn-sm" id="btnToggleTopbar" onclick="toggleTopbarCollapse()">▾ ย่อแถบ</button>
       </div>
     </div>
 
@@ -618,6 +660,7 @@
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
   const LOCAL_CACHE_KEY = "sales_customers_cache_v2";
+  const TOPBAR_COLLAPSED_KEY = "sales_topbar_collapsed_v1";
 
   let customers = [];
   let currentFiltered = [];
@@ -638,6 +681,35 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000;
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
+
+  function applyTopbarCollapseState(collapsed) {
+    const bar = document.getElementById("mainTopbar");
+    const btn = document.getElementById("btnToggleTopbar");
+    if (!bar || !btn) return;
+    if (collapsed) {
+      bar.classList.add("is-collapsed");
+      btn.innerText = "▸ ขยายแถบ";
+    } else {
+      bar.classList.remove("is-collapsed");
+      btn.innerText = "▾ ย่อแถบ";
+    }
+  }
+
+  function toggleTopbarCollapse() {
+    const bar = document.getElementById("mainTopbar");
+    if (!bar) return;
+    const nextCollapsed = !bar.classList.contains("is-collapsed");
+    applyTopbarCollapseState(nextCollapsed);
+    try {
+      localStorage.setItem(TOPBAR_COLLAPSED_KEY, nextCollapsed ? "1" : "0");
+    } catch (e) {}
+  }
+
+  function updateMiniTopbarSummary(done, total, sold, totalSoldQty) {
+    const el = document.getElementById("miniTopSummary");
+    if (!el) return;
+    el.innerText = `🎄 ${salesUser || "-"} • โทร ${done}/${total} • ขาย ${sold} (${totalSoldQty} ชิ้น)`;
+  }
 
   function formatNowThai() {
     const d = new Date();
@@ -794,6 +866,7 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     initSnowflakes();
+    applyTopbarCollapseState(localStorage.getItem(TOPBAR_COLLAPSED_KEY) === "1");
     if (salesUser) {
       openMainApp();
     }
@@ -846,6 +919,7 @@
     document.getElementById("loginView").style.display = "none";
     document.getElementById("mainView").style.display = "block";
     document.getElementById("salesNameLabel").innerText = "🎄 เซลล์: " + salesUser;
+    updateMiniTopbarSummary(0, 0, 0, 0);
 
     const cachedList = loadCustomersFromLocalCache();
     if (cachedList) {
@@ -1026,6 +1100,8 @@
 
     const pending = groupScope.filter(c => getOutcomeFromItem(c) === "PENDING").length;
     const reject = groupScope.filter(c => getOutcomeFromItem(c) === "REJECT").length;
+
+    updateMiniTopbarSummary(done, total, sold, totalSoldQty);
 
     const pDone = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
     const pWait = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
