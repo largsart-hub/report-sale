@@ -14,11 +14,11 @@
       --text: #1c1917;
       --muted: #57534e;
       --border: #eadcd7;
-      --primary: #b91c1c;      /* แดงคริสต์มาส */
+      --primary: #b91c1c;
       --primary-dark: #991b1b;
-      --green: #15803d;        /* เขียวต้นสน */
-      --emerald: #166534;      /* เขียวเข้มขายได้ */
-      --gold: #b45309;         /* ทองอบอุ่น */
+      --green: #15803d;
+      --emerald: #166534;
+      --gold: #b45309;
       --amber: #d97706;
       --red: #dc2626;
       --purple: #7e22ce;
@@ -68,7 +68,7 @@
     /* Container */
     .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
 
-    /* Login Card ธีมคริสต์มาส */
+    /* Login Card */
     .login-wrap { max-width: 410px; margin: 56px auto; padding: 0 16px; }
     .login-card {
       background: var(--surface); padding: 32px 24px; border-radius: 18px;
@@ -253,9 +253,7 @@
       font-weight: 700; font-size: 16px; border-color: #22c55e; background: #fff;
     }
 
-    /* =========================================================
-       โหมดพรีวิวจอใหญ่ ขนาด 16:9 — CHRISTMAS NIGHT & GOLD THEME
-       ========================================================= */
+    /* โหมดพรีวิวจอใหญ่ ขนาด 16:9 — CHRISTMAS NIGHT & GOLD THEME */
     .bigscreen-overlay {
       display: none; position: fixed; inset: 0;
       background: radial-gradient(circle at center, #0c2419 0%, #040d09 100%);
@@ -277,7 +275,6 @@
       overflow: hidden;
     }
 
-    /* ชั้นหิมะโปรยปรายเบาๆ ด้านหลัง */
     .snow-layer {
       position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
     }
@@ -361,7 +358,7 @@
     }
     .bs-table tr:last-child td { border-bottom: none; }
 
-    /* Print Layout (โหมดปริ๊นใช้พื้นขาวอ่านง่ายประหยัดหมึก) */
+    /* Print Layout */
     @media print {
       .no-print, .bigscreen-overlay { display: none !important; }
       body { background: #fff !important; background-image: none !important; }
@@ -399,7 +396,7 @@
         <div class="topbar-sub" id="syncStatus">❄️ พร้อมใช้งาน</div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-outline btn-sm" onclick="fetchData()">↻ รีเฟรช</button>
+        <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)">↻ รีเฟรช</button>
         <button class="btn btn-outline btn-sm" onclick="openBigScreen()">🎄 จอใหญ่</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
         <button class="btn btn-logout btn-sm" onclick="doLogout()">ออก</button>
@@ -498,7 +495,6 @@
   <!-- หน้าพรีวิวจอใหญ่ ขนาด 16:9 ธีมคริสต์มาส -->
   <div id="bigScreenOverlay" class="bigscreen-overlay">
     <div class="bs-stage">
-      <!-- ชั้นเกล็ดหิมะตกเบาๆ -->
       <div class="snow-layer" id="snowLayer"></div>
 
       <div class="bs-sticky-top">
@@ -508,7 +504,7 @@
             <div class="bs-sub" id="bsSub">กำลังโหลดข้อมูล...</div>
           </div>
           <div class="bs-controls">
-            <button class="btn btn-outline btn-sm" onclick="fetchData()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
+            <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
             <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
             <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
               <option value="0.8">ความเร็ว: ช้า</option>
@@ -519,7 +515,6 @@
           </div>
         </div>
 
-        <!-- สรุป 3 สถานะหลัก -->
         <div class="bs-stats-grid">
           <div class="bs-stat-card">
             <div>
@@ -544,7 +539,6 @@
           </div>
         </div>
 
-        <!-- สรุป 3 ผลลัพธ์ -->
         <div class="bs-stats-grid">
           <div class="bs-stat-card bs-card-sold">
             <div>
@@ -571,7 +565,6 @@
         </div>
       </div>
 
-      <!-- ตารางสรุปรายการที่มีบันทึกหมายเหตุ/ผลลัพธ์ -->
       <div class="bs-table-box" id="bsTableBox">
         <div class="bs-table-title" id="bsTableTitle">🎅 รายการที่มีการบันทึกผลและหมายเหตุ (สูงสุด 100 รายการล่าสุด)</div>
         <table class="bs-table">
@@ -590,7 +583,7 @@
     </div>
   </div>
 
-  <!-- หน้าต่างใส่หมายเหตุ + ปุ่มเลือกผลลัพธ์ด่วน + ช่องจำนวนชิ้น (คอลัมน์ N) -->
+  <!-- หน้าต่างใส่หมายเหตุ -->
   <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -606,7 +599,6 @@
         <button type="button" class="q-btn q-reject" onclick="selectOutcomeOption('REJECT')">✕ ยังไม่สนใจ</button>
       </div>
 
-      <!-- ช่องกรอกจำนวนชิ้น จะแสดงเฉพาะเมื่อเลือก ขายได้ -->
       <div class="qty-box" id="soldQtyRow">
         <label for="soldQtyInp">📦 จำนวนชิ้น (คอลัมน์ N):</label>
         <input type="number" id="soldQtyInp" min="1" step="1" placeholder="0">
@@ -621,6 +613,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
+  const LOCAL_CACHE_KEY = "sales_customers_cache_v1";
 
   let customers = [];
   let currentFiltered = [];
@@ -639,7 +632,7 @@
   let autoScrollSpeed = 1.6;
   let scrollAccumulator = 0;
   let bigScreenRefreshTimer = null;
-  const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000; // ออโต้รีเฟรชทุก 10 นาที
+  const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000;
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
 
@@ -658,6 +651,48 @@
       el.style.animationDuration = `${9 + (i % 7) * 2.2}s`;
       el.style.animationDelay = `-${(i % 10) * 1.3}s`;
       layer.appendChild(el);
+    }
+  }
+
+  function parseCustomersPayload(rawData) {
+    // รองรับทั้งรูปแบบ Compact Array และ Object เดิม
+    if (rawData && rawData.compact && Array.isArray(rawData.items)) {
+      return rawData.items.map(r => ({
+        row: r[0],
+        id: r[1],
+        name: r[2],
+        address: r[3],
+        phoneRaw: r[4],
+        contactRaw: r[5],
+        zone: r[6],
+        custType: r[7],
+        prodType: r[8],
+        status: r[9],
+        caller: r[10],
+        note: r[11],
+        qty: Number(r[12]) || 0
+      }));
+    }
+    return Array.isArray(rawData) ? rawData : [];
+  }
+
+  function saveCustomersToLocalCache(list) {
+    try {
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        items: list
+      }));
+    } catch (e) {}
+  }
+
+  function loadCustomersFromLocalCache() {
+    try {
+      const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items : null;
+    } catch (e) {
+      return null;
     }
   }
 
@@ -786,36 +821,55 @@
     document.getElementById("loginView").style.display = "none";
     document.getElementById("mainView").style.display = "block";
     document.getElementById("salesNameLabel").innerText = "🎄 เซลล์: " + salesUser;
-    fetchData();
+
+    // 1. แสดงข้อมูลจาก Local Cache ทันที (0.1 วินาที) ถ้ามีอยู่แล้ว
+    const cachedList = loadCustomersFromLocalCache();
+    if (cachedList) {
+      customers = cachedList;
+      buildFilterDropdowns();
+      applySavedStateAndRender();
+      document.getElementById("syncStatus").innerText = `⚡ แสดงข้อมูลล่าสุด (${customers.length.toLocaleString()} รายการ) • กำลังอัปเดต...`;
+      fetchData(true, false);
+    } else {
+      fetchData(false, false);
+    }
   }
 
-  async function fetchData(silent = false) {
+  async function fetchData(silent = false, manualRefresh = false) {
     const statusEl = document.getElementById("syncStatus");
     const grid = document.getElementById("gridContainer");
-    if (!silent) {
+
+    if (manualRefresh) {
+      statusEl.innerText = "❄️ กำลังอัปเดตข้อมูลล่าสุด...";
+    } else if (!silent) {
       statusEl.innerText = "❄️ กำลังดึงข้อมูลจากชีต...";
       grid.innerHTML = `<div style="padding:20px; color:#57534e;">กำลังโหลดรายชื่อลูกค้า...</div>`;
     }
 
     try {
       const res = await fetch(`${API_URL}?action=getCustomers`);
-      const data = await res.json();
+      const rawData = await res.json();
 
-      if (data.error) {
-        statusEl.innerText = "ข้อผิดพลาด: " + data.error;
+      if (rawData && rawData.error) {
+        statusEl.innerText = "ข้อผิดพลาด: " + rawData.error;
         return;
       }
 
-      customers = data;
+      customers = parseCustomersPayload(rawData);
+      saveCustomersToLocalCache(customers);
+
       buildFilterDropdowns();
       applySavedStateAndRender();
       statusEl.innerText = `❄️ พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ)`;
-      if (!silent && !isBigScreenOpen) {
+
+      if ((!silent || manualRefresh) && !isBigScreenOpen) {
         checkUnfinishedNote();
       }
     } catch (e) {
-      statusEl.innerText = "โหลดข้อมูลไม่สำเร็จ";
-      if (!silent) {
+      if (customers.length > 0) {
+        statusEl.innerText = `❄️ พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ • ออฟไลน์แคช)`;
+      } else {
+        statusEl.innerText = "โหลดข้อมูลไม่สำเร็จ";
         grid.innerHTML = `<div style="padding:20px; color:#dc2626;">ไม่สามารถดึงข้อมูลได้ กรุณากดรีเฟรช</div>`;
       }
     }
@@ -1127,7 +1181,7 @@
       const tableBox = document.getElementById("bsTableBox");
       const prevScrollTop = tableBox ? tableBox.scrollTop : 0;
 
-      await fetchData(true);
+      await fetchData(true, false);
       lastBigScreenRefreshTime = formatTimeNow();
 
       const updatedTableBox = document.getElementById("bsTableBox");
@@ -1326,6 +1380,7 @@
     const item = customers.find(c => c.row === row);
     item.status = "โทรแล้ว";
     item.caller = salesUser;
+    saveCustomersToLocalCache(customers);
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
 
@@ -1403,6 +1458,7 @@
     targetItem.note = text;
     targetItem.caller = salesUser;
     targetItem.qty = finalQty;
+    saveCustomersToLocalCache(customers);
 
     const itemToSave = targetItem;
     closeModal();
