@@ -134,6 +134,40 @@
       box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
     }
 
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap input {
+      margin-bottom: 0;
+      padding-right: 68px;
+    }
+    .btn-clear-search {
+      position: absolute;
+      right: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #e7d5cf;
+      background: #faf5f3;
+      color: #78716c;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-clear-search:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .btn-clear-search.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -473,7 +507,10 @@
         </div>
         <div>
           <label>4. ค้นหาลูกค้า</label>
-          <input type="text" id="searchInp" oninput="resetAndRender()" placeholder="ค้นหาชื่อลูกค้า / รหัส / เบอร์โทร / หมายเหตุ...">
+          <div class="search-wrap">
+            <input type="text" id="searchInp" oninput="handleSearchInput()" placeholder="ค้นหาชื่อลูกค้า / รหัส / เบอร์โทร / หมายเหตุ...">
+            <button type="button" class="btn-clear-search" id="btnClearSearch" onclick="clearSearchInput(true)">✕ ล้าง</button>
+          </div>
         </div>
       </div>
 
@@ -688,6 +725,31 @@
     REJECT: "[ยังไม่สนใจ]"
   };
 
+  function updateSearchClearButton() {
+    const inp = document.getElementById("searchInp");
+    const btn = document.getElementById("btnClearSearch");
+    if (!inp || !btn) return;
+    if (inp.value.length > 0) {
+      btn.classList.add("visible");
+    } else {
+      btn.classList.remove("visible");
+    }
+  }
+
+  function handleSearchInput() {
+    updateSearchClearButton();
+    resetAndRender();
+  }
+
+  function clearSearchInput(focusAfter = false) {
+    const inp = document.getElementById("searchInp");
+    if (!inp) return;
+    inp.value = "";
+    updateSearchClearButton();
+    resetAndRender();
+    if (focusAfter) inp.focus();
+  }
+
   function applyOutcomeTagToTextarea(outcome) {
     const tag = OUTCOME_TAG_MAP[outcome];
     if (!tag) return;
@@ -699,7 +761,6 @@
     const leadingSpace = leadingSpaceMatch ? leadingSpaceMatch[0] : "";
     const trimmed = cur.trim();
 
-    // ถอดคีย์นำหน้าเดิมออกก่อนหากมี ([ขายได้], [รอตัดสินใจ], [ยังไม่สนใจ], ขายได้, รอตัดสินใจ, ยังไม่สนใจ)
     const stripped = trimmed.replace(
       /^(?:\[(?:ขายได้|รอตัดสินใจ|ยังไม่สนใจ)\]|(?:ขายได้|รอตัดสินใจ|ยังไม่สนใจ))\s*/i,
       ""
@@ -1044,6 +1105,7 @@
       displayLimit = 50;
     }
 
+    updateSearchClearButton();
     renderUI();
     isRestoringState = false;
     saveCurrentViewState();
@@ -1057,6 +1119,11 @@
 
   function filterByStatCard(targetStatusVal) {
     const statusSel = document.getElementById("statusFilter");
+    const searchInp = document.getElementById("searchInp");
+    if (searchInp && searchInp.value) {
+      searchInp.value = "";
+      updateSearchClearButton();
+    }
     statusSel.value = statusSel.value === targetStatusVal ? "ALL" : targetStatusVal;
     resetAndRender();
 
@@ -1602,6 +1669,13 @@
 
     const itemToSave = targetItem;
     closeModal();
+
+    const searchInp = document.getElementById("searchInp");
+    if (searchInp && searchInp.value) {
+      searchInp.value = "";
+      updateSearchClearButton();
+    }
+
     renderUI();
     sendUpdateToSheet(itemToSave.row, targetStatus, text, finalQty);
   }
