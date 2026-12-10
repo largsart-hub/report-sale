@@ -211,6 +211,9 @@
       background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
       padding: 8px 12px; font-size: 14px; margin-bottom: 12px; color: #292524;
     }
+    .updated-meta {
+      font-size: 12px; color: #78716c; margin-top: 4px;
+    }
 
     .action-stack { display: flex; flex-direction: column; gap: 8px; }
     .phone-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -570,11 +573,12 @@
         <table class="bs-table">
           <thead>
             <tr>
-              <th style="width:24%;">ลูกค้า</th>
-              <th style="width:16%;">เขต / ประเภท</th>
-              <th style="width:16%;">สถานะ / จำนวน</th>
-              <th style="width:14%;">ผู้บันทึก</th>
-              <th style="width:30%;">หมายเหตุ / เหตุผล</th>
+              <th style="width:22%;">ลูกค้า</th>
+              <th style="width:15%;">เขต / ประเภท</th>
+              <th style="width:15%;">สถานะ / จำนวน</th>
+              <th style="width:12%;">ผู้บันทึก</th>
+              <th style="width:16%;">เวลาอัปเดต</th>
+              <th style="width:20%;">หมายเหตุ / เหตุผล</th>
             </tr>
           </thead>
           <tbody id="bsTableBody"></tbody>
@@ -613,7 +617,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
-  const LOCAL_CACHE_KEY = "sales_customers_cache_v1";
+  const LOCAL_CACHE_KEY = "sales_customers_cache_v2";
 
   let customers = [];
   let currentFiltered = [];
@@ -625,7 +629,6 @@
   let isRestoringState = false;
   let selectedOutcome = "NONE";
 
-  // ตัวแปรโหมดจอใหญ่
   let isBigScreenOpen = false;
   let autoScrollTimer = null;
   let autoScrollEnabled = false;
@@ -635,6 +638,28 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000;
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
+
+  function formatNowThai() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function parseThaiDateTimeToMs(str) {
+    if (!str) return 0;
+    const m = String(str).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+    if (!m) {
+      const parsed = Date.parse(str);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+    const day = parseInt(m[1], 10);
+    const month = parseInt(m[2], 10) - 1;
+    const year = parseInt(m[3], 10);
+    const hour = parseInt(m[4] || "0", 10);
+    const min = parseInt(m[5] || "0", 10);
+    const sec = parseInt(m[6] || "0", 10);
+    return new Date(year, month, day, hour, min, sec).getTime();
+  }
 
   function initSnowflakes() {
     if (snowInitialized) return;
@@ -655,7 +680,6 @@
   }
 
   function parseCustomersPayload(rawData) {
-    // รองรับทั้งรูปแบบ Compact Array และ Object เดิม
     if (rawData && rawData.compact && Array.isArray(rawData.items)) {
       return rawData.items.map(r => ({
         row: r[0],
@@ -670,7 +694,8 @@
         status: r[9],
         caller: r[10],
         note: r[11],
-        qty: Number(r[12]) || 0
+        qty: Number(r[12]) || 0,
+        updatedAt: String(r[13] || "").trim()
       }));
     }
     return Array.isArray(rawData) ? rawData : [];
@@ -822,7 +847,6 @@
     document.getElementById("mainView").style.display = "block";
     document.getElementById("salesNameLabel").innerText = "🎄 เซลล์: " + salesUser;
 
-    // 1. แสดงข้อมูลจาก Local Cache ทันที (0.1 วินาที) ถ้ามีอยู่แล้ว
     const cachedList = loadCustomersFromLocalCache();
     if (cachedList) {
       customers = cachedList;
@@ -1051,7 +1075,8 @@
           || String(c.id).toLowerCase().includes(keyword)
           || String(c.phoneRaw).includes(keyword)
           || String(c.contactRaw).toLowerCase().includes(keyword)
-          || String(c.note).toLowerCase().includes(keyword);
+          || String(c.note).toLowerCase().includes(keyword)
+          || String(c.updatedAt).toLowerCase().includes(keyword);
         return matchStatus && matchText;
       })
       .sort((a, b) => {
@@ -1101,6 +1126,8 @@
         phoneBtns = `<div style="font-size:13px; color:var(--red); padding:6px 0;">ไม่มีเบอร์โทรศัพท์</div>`;
       }
 
+      const showUpdated = (normStatus !== "WAIT" || c.updatedAt) && c.updatedAt;
+
       htmlChunks.push(`
         <div class="${cardStyle}">
           <div>
@@ -1121,9 +1148,10 @@
               ${c.prodType ? `<div>📦 สินค้า: ${c.prodType}</div>` : ""}
             </div>
             ${c.note ? `<div class="note-box">📝 <b>หมายเหตุ:</b> ${c.note}</div>` : ""}
+            ${showUpdated ? `<div class="updated-meta">🕒 อัปเดต: ${c.updatedAt}</div>` : ""}
           </div>
 
-          <div class="action-stack no-print">
+          <div class="action-stack no-print" style="margin-top:10px;">
             <div class="phone-row">${phoneBtns}</div>
             <div class="sub-actions">
               <button class="btn btn-skip btn-sm" onclick="onSkipClick(${c.row})">ข้าม (ใส่หมายเหตุ)</button>
@@ -1240,13 +1268,17 @@
     document.getElementById("bsPctReject").innerText = pReject;
 
     const notedItems = groupScope
-      .filter(c => normalizeStatus(c) !== "WAIT" || c.note || Number(c.qty) > 0)
-      .sort((a, b) => b.row - a.row)
+      .filter(c => normalizeStatus(c) !== "WAIT" || c.note || Number(c.qty) > 0 || c.updatedAt)
+      .sort((a, b) => {
+        const tDiff = parseThaiDateTimeToMs(b.updatedAt) - parseThaiDateTimeToMs(a.updatedAt);
+        if (tDiff !== 0) return tDiff;
+        return b.row - a.row;
+      })
       .slice(0, 100);
 
     const tbody = document.getElementById("bsTableBody");
     if (notedItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#fde68a; padding:24px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#fde68a; padding:24px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</td></tr>`;
       return;
     }
 
@@ -1268,6 +1300,7 @@
           <td>${c.zone || "-"}<br><span style="color:#fde68a; font-size:13px;">${c.custType || "-"}</span></td>
           <td><b style="color:${statusColor};">${statusLabel}</b></td>
           <td style="color:#fef3c7;">${c.caller || "-"}</td>
+          <td style="color:#fde68a; font-size:13px;">${c.updatedAt || "<span style='color:#94a3b8;'>-</span>"}</td>
           <td style="color:#f8fafc;">${c.note || "<span style='color:#94a3b8;'>-</span>"}</td>
         </tr>
       `;
@@ -1380,6 +1413,7 @@
     const item = customers.find(c => c.row === row);
     item.status = "โทรแล้ว";
     item.caller = salesUser;
+    item.updatedAt = formatNowThai();
     saveCustomersToLocalCache(customers);
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
@@ -1458,6 +1492,7 @@
     targetItem.note = text;
     targetItem.caller = salesUser;
     targetItem.qty = finalQty;
+    targetItem.updatedAt = formatNowThai();
     saveCustomersToLocalCache(customers);
 
     const itemToSave = targetItem;
@@ -1483,6 +1518,14 @@
         })
       });
       const data = await res.json();
+      if (data.success && data.updatedAt) {
+        const item = customers.find(c => c.row === Number(row));
+        if (item) {
+          item.updatedAt = data.updatedAt;
+          saveCustomersToLocalCache(customers);
+          renderUI();
+        }
+      }
       statusEl.innerText = data.success ? "🎄 บันทึกข้อมูลเรียบร้อย" : "บันทึกไม่สำเร็จ";
     } catch (e) {
       statusEl.innerText = "บันทึกไม่สำเร็จ กรุณาลองใหม่";
