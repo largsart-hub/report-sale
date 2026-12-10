@@ -5,77 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>ระบบโทรเสนอขายสินค้า</title>
+  <title>ระบบโทรเสนอขายสินค้า • Christmas Edition</title>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #fdf8f6;
       --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --green: #16a34a;
-      --emerald: #059669;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #eadcd7;
+      --primary: #b91c1c;      /* แดงคริสต์มาส */
+      --primary-dark: #991b1b;
+      --green: #15803d;        /* เขียวต้นสน */
+      --emerald: #166534;      /* เขียวเข้มขายได้ */
+      --gold: #b45309;         /* ทองอบอุ่น */
       --amber: #d97706;
       --red: #dc2626;
-      --purple: #7c3aed;
+      --purple: #7e22ce;
     }
 
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(220, 38, 38, 0.04) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(21, 128, 61, 0.05) 0%, transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(217, 119, 6, 0.04) 0%, transparent 40%);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
 
-    /* Top Bar */
+    /* Top Bar ธีมเขียวสน + ขอบทอง */
     .topbar {
-      background: var(--surface); border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #1e3a2f 100%);
+      border-bottom: 3px solid #f59e0b;
       padding: 14px 20px; position: sticky; top: 0; z-index: 50;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.18);
     }
-    .topbar-title { font-weight: 700; font-size: 18px; color: var(--text); }
-    .topbar-sub { font-size: 13px; color: var(--muted); }
+    .topbar-title { font-weight: 800; font-size: 18px; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .topbar-sub { font-size: 13px; color: #fde68a; }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .topbar .btn-outline {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      color: #ffffff;
+    }
+    .topbar .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+    .topbar .btn-primary {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border: 1px solid #fca5a5;
+      color: #ffffff;
+    }
+    .topbar .btn-logout {
+      background: rgba(127, 29, 29, 0.65);
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      color: #fecaca;
+    }
 
     /* Container */
     .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
 
-    /* Login Card */
-    .login-wrap { max-width: 400px; margin: 60px auto; padding: 0 16px; }
+    /* Login Card ธีมคริสต์มาส */
+    .login-wrap { max-width: 410px; margin: 56px auto; padding: 0 16px; }
     .login-card {
-      background: var(--surface); padding: 32px 24px; border-radius: 16px;
-      border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      background: var(--surface); padding: 32px 24px; border-radius: 18px;
+      border: 2px solid #f3d6ce;
+      border-top: 6px solid #b91c1c;
+      box-shadow: 0 10px 30px rgba(153, 27, 27, 0.08);
+    }
+    .xmas-login-badge {
+      display: inline-block; background: #fef2f2; color: #b91c1c;
+      border: 1px solid #fecaca; border-radius: 20px; padding: 3px 12px;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
     }
 
     /* Form Controls */
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #3f3a36; }
     input, select, textarea {
       width: 100%; padding: 11px 14px; border: 1px solid var(--border);
       border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--text);
-      margin-bottom: 14px; outline: none; transition: border 0.2s;
+      margin-bottom: 14px; outline: none; transition: border 0.2s, box-shadow 0.2s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus {
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1);
+    }
 
     /* Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 11px 16px; border-radius: 10px; font-size: 15px; font-weight: 600;
-      border: none; cursor: pointer; text-decoration: none; transition: opacity 0.15s;
+      border: none; cursor: pointer; text-decoration: none; transition: opacity 0.15s, transform 0.1s;
     }
-    .btn:active { opacity: 0.8; }
+    .btn:active { opacity: 0.85; transform: scale(0.99); }
     .btn-full { width: 100%; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-call { background: var(--green); color: #fff; flex: 1; font-size: 15px; min-width: 140px; }
-    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: #334155; }
-    .btn-skip { background: #fef3c7; color: #92400e; }
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.22);
+    }
+    .btn-call {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: #fff; flex: 1; font-size: 15px; min-width: 140px;
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.2);
+    }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: #44403c; }
+    .btn-skip { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
     .btn-sm { padding: 8px 12px; font-size: 14px; }
 
     /* Filter Bar */
     .control-panel {
-      background: var(--surface); padding: 16px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 16px;
+      background: var(--surface); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); border-top: 4px solid #15803d;
+      margin-bottom: 16px;
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.03);
     }
     @media (max-width: 650px) { .control-panel { grid-template-columns: 1fr; } }
     .control-panel select, .control-panel input { margin-bottom: 0; }
+
+    /* Report Header Banner */
+    .report-banner {
+      background: linear-gradient(90deg, #fef2f2 0%, #fffbeb 50%, #f0fdf4 100%);
+      border: 1px solid #f3d6ce;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #7f1d1d;
+    }
 
     /* Stats Rows */
     .stats-row {
@@ -85,23 +147,30 @@
       background: var(--surface); padding: 12px 10px; border-radius: 14px;
       border: 1px solid var(--border); text-align: center;
       cursor: pointer; transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
-      user-select: none;
+      user-select: none; position: relative; overflow: hidden;
     }
-    .stat-box:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+    .stat-box::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #dc2626, #f59e0b, #15803d);
+      opacity: 0.55;
+    }
+    .stat-box:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(153, 27, 27, 0.08); }
     .stat-box:active { transform: scale(0.99); }
-    .stat-box.active-done { border: 2px solid var(--green); background: #f0fdf4; }
-    .stat-box.active-wait { border: 2px solid var(--primary); background: #eff6ff; }
-    .stat-box.active-skip { border: 2px solid var(--amber); background: #fffbeb; }
-    .stat-box.active-sold { border: 2px solid var(--emerald); background: #ecfdf5; }
-    .stat-box.active-pending { border: 2px solid var(--purple); background: #f5f3ff; }
-    .stat-box.active-reject { border: 2px solid var(--red); background: #fef2f2; }
+    .stat-box.active-done { border: 2px solid #15803d; background: #f0fdf4; }
+    .stat-box.active-wait { border: 2px solid #b45309; background: #fffbeb; }
+    .stat-box.active-skip { border: 2px solid #d97706; background: #fef3c7; }
+    .stat-box.active-sold { border: 2px solid #166534; background: #ecfdf5; }
+    .stat-box.active-pending { border: 2px solid #7e22ce; background: #faf5ff; }
+    .stat-box.active-reject { border: 2px solid #b91c1c; background: #fef2f2; }
 
-    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .stat-val { font-size: 22px; font-weight: 700; margin: 2px 0; }
-    .stat-pct { font-size: 12px; font-weight: 600; }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 22px; font-weight: 800; margin: 2px 0; }
+    .stat-pct { font-size: 12px; font-weight: 700; }
     .stat-sub-badge {
-      display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 12px;
-      background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 700;
+      display: inline-block; margin-top: 3px; padding: 2px 10px; border-radius: 12px;
+      background: linear-gradient(135deg, #dcfce7 0%, #fef3c7 100%);
+      border: 1px solid #86efac;
+      color: #14532d; font-size: 12px; font-weight: 800;
     }
     .stat-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
@@ -113,33 +182,34 @@
     .card {
       background: var(--surface); border-radius: 14px; padding: 18px;
       border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.02);
     }
-    .card.is-done { border-left: 5px solid var(--green); }
-    .card.is-sold { border-left: 5px solid var(--emerald); background: #fafffd; }
-    .card.is-pending { border-left: 5px solid var(--purple); }
-    .card.is-reject { border-left: 5px solid var(--red); }
-    .card.is-skip { border-left: 5px solid var(--amber); }
+    .card.is-done { border-left: 5px solid #15803d; }
+    .card.is-sold { border-left: 5px solid #166534; background: #f8fffb; border-color: #bbf7d0; }
+    .card.is-pending { border-left: 5px solid #7e22ce; }
+    .card.is-reject { border-left: 5px solid #b91c1c; }
+    .card.is-skip { border-left: 5px solid #d97706; }
 
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .cust-title { font-size: 17px; font-weight: 700; color: var(--text); }
     .cust-code { font-size: 12px; color: var(--muted); font-weight: 600; }
 
-    .pill { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-    .pill-wait { background: #f1f5f9; color: #475569; }
+    .pill { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pill-wait { background: #f5f5f4; color: #57534e; }
     .pill-done { background: #dcfce7; color: #166534; }
-    .pill-sold { background: #d1fae5; color: #065f46; }
-    .pill-pending { background: #ede9fe; color: #5b21b6; }
+    .pill-sold { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .pill-pending { background: #f3e8ff; color: #6b21a8; }
     .pill-reject { background: #fee2e2; color: #991b1b; }
     .pill-skip { background: #fef3c7; color: #92400e; }
 
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .tag { background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .tag-type { background: #f1f5f9; color: #334155; }
+    .tag { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .tag-type { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
 
-    .info-text { font-size: 14px; color: #475569; margin-bottom: 12px; }
+    .info-text { font-size: 14px; color: #44403c; margin-bottom: 12px; }
     .note-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 12px; font-size: 14px; margin-bottom: 12px; color: #1e293b;
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+      padding: 8px 12px; font-size: 14px; margin-bottom: 12px; color: #292524;
     }
 
     .action-stack { display: flex; flex-direction: column; gap: 8px; }
@@ -148,12 +218,14 @@
 
     /* Modal & Quick Tags */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
       background: var(--surface); width: 100%; max-width: 440px;
-      border-radius: 16px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      border-radius: 16px; padding: 24px;
+      border-top: 5px solid #b91c1c;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
     }
     .quick-tags {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
@@ -163,53 +235,86 @@
       border: 1.5px solid var(--border); background: #fff; cursor: pointer; text-align: center;
       transition: all 0.15s;
     }
-    .q-btn.q-sold { border-color: #a7f3d0; color: #065f46; background: #ecfdf5; }
-    .q-btn.q-sold.selected { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-    .q-btn.q-pending { border-color: #ddd6fe; color: #5b21b6; background: #f5f3ff; }
-    .q-btn.q-pending.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .q-btn.q-sold { border-color: #86efac; color: #14532d; background: #f0fdf4; }
+    .q-btn.q-sold.selected { background: #15803d; color: #fff; border-color: #15803d; }
+    .q-btn.q-pending { border-color: #e9d5ff; color: #6b21a8; background: #faf5ff; }
+    .q-btn.q-pending.selected { background: #7e22ce; color: #fff; border-color: #7e22ce; }
     .q-btn.q-reject { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
-    .q-btn.q-reject.selected { background: var(--red); color: #fff; border-color: var(--red); }
+    .q-btn.q-reject.selected { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 
     .qty-box {
       display: none; align-items: center; gap: 10px;
-      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;
+      background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
       padding: 10px 12px; margin-bottom: 12px;
     }
-    .qty-box label { margin: 0; color: #065f46; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .qty-box label { margin: 0; color: #14532d; font-size: 14px; font-weight: 700; white-space: nowrap; }
     .qty-box input {
       margin: 0; padding: 7px 10px; width: 105px; text-align: center;
-      font-weight: 700; font-size: 16px; border-color: #34d399; background: #fff;
+      font-weight: 700; font-size: 16px; border-color: #22c55e; background: #fff;
     }
 
-    /* โหมดพรีวิวจอใหญ่ ขนาด 16:9 พอดีกรอบ */
+    /* =========================================================
+       โหมดพรีวิวจอใหญ่ ขนาด 16:9 — CHRISTMAS NIGHT & GOLD THEME
+       ========================================================= */
     .bigscreen-overlay {
-      display: none; position: fixed; inset: 0; background: #050811; color: #f8fafc;
+      display: none; position: fixed; inset: 0;
+      background: radial-gradient(circle at center, #0c2419 0%, #040d09 100%);
+      color: #f8fafc;
       z-index: 200; align-items: center; justify-content: center; overflow: hidden;
     }
     .bs-stage {
       width: min(100vw, calc(100vh * 16 / 9));
       height: min(100vh, calc(100vw * 9 / 16));
-      background: #0b1120;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(220, 38, 38, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.18) 0%, transparent 38%),
+        linear-gradient(160deg, #0b291c 0%, #081c14 55%, #160c10 100%);
       padding: 16px 24px 18px;
       display: flex; flex-direction: column;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
-      border: 1px solid #1e293b;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(251, 191, 36, 0.35);
+      border: 2px solid #d97706;
+      position: relative;
+      overflow: hidden;
     }
+
+    /* ชั้นหิมะโปรยปรายเบาๆ ด้านหลัง */
+    .snow-layer {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
+    }
+    .snowflake {
+      position: absolute; top: -24px; color: rgba(255, 255, 255, 0.55);
+      user-select: none; animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-20px) translateX(0px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(105vh) translateX(22px) rotate(360deg); opacity: 0; }
+    }
+
+    .bs-sticky-top, .bs-table-box { position: relative; z-index: 2; }
+
     .bs-sticky-top {
       flex-shrink: 0;
-      background: #0b1120;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #1e293b;
+      background: rgba(8, 28, 20, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 10px 14px 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
     }
     .bs-header {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
     }
-    .bs-title { font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #ffffff; line-height: 1.2; }
-    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #94a3b8; margin-top: 2px; }
+    .bs-title {
+      font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #fef3c7; line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 2px; }
     .bs-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .bs-select {
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      background: #133827; color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 9px; padding: 6px 10px; font-size: 13px; margin-bottom: 0; width: auto;
     }
 
@@ -217,34 +322,49 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px;
     }
     .bs-stat-card {
-      background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(16, 48, 34, 0.92) 0%, rgba(11, 32, 23, 0.95) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 14px;
       padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
-    .bs-stat-name { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; color: #cbd5e1; }
+    .bs-stat-card.bs-card-sold {
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.55) 0%, rgba(16, 48, 34, 0.95) 100%);
+      border-color: rgba(252, 211, 77, 0.6);
+    }
+    .bs-stat-name { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; color: #fef3c7; }
     .bs-stat-num { font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.05; }
-    .bs-stat-sub { font-size: clamp(12px, 1.05vw, 15px); font-weight: 700; color: #6ee7b7; margin-top: 2px; }
-    .bs-stat-pct { font-size: clamp(14px, 1.3vw, 18px); font-weight: 700; padding: 3px 10px; border-radius: 9px; background: rgba(255,255,255,0.06); }
+    .bs-stat-sub { font-size: clamp(12px, 1.05vw, 15px); font-weight: 800; color: #fde047; margin-top: 2px; }
+    .bs-stat-pct {
+      font-size: clamp(14px, 1.3vw, 18px); font-weight: 800; padding: 3px 10px;
+      border-radius: 9px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
+    }
 
     .bs-table-box {
       flex: 1; min-height: 0;
-      background: #111827; border: 1px solid #1f2937; border-radius: 16px;
+      background: rgba(9, 29, 20, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 16px;
       padding: 0 18px 14px; margin-top: 10px; overflow-y: auto;
     }
     .bs-table-title {
-      font-size: clamp(14px, 1.25vw, 17px); font-weight: 700; padding: 12px 0 10px; color: #e2e8f0;
-      position: sticky; top: 0; background: #111827; z-index: 5; border-bottom: 1px solid #1f2937;
+      font-size: clamp(14px, 1.25vw, 17px); font-weight: 800; padding: 12px 0 10px; color: #fde68a;
+      position: sticky; top: 0; background: #0a2217; z-index: 5;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
     }
     .bs-table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1.15vw, 16px); }
     .bs-table th, .bs-table td {
-      padding: 10px 12px; border-bottom: 1px solid #1f2937; text-align: left; vertical-align: top;
+      padding: 10px 12px; border-bottom: 1px solid rgba(251, 191, 36, 0.14); text-align: left; vertical-align: top;
     }
-    .bs-table th { color: #94a3b8; font-weight: 700; background: #0f172a; }
+    .bs-table th {
+      color: #fcd34d; font-weight: 700;
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.45) 0%, rgba(20, 83, 45, 0.55) 100%);
+    }
     .bs-table tr:last-child td { border-bottom: none; }
 
-    /* Print Layout */
+    /* Print Layout (โหมดปริ๊นใช้พื้นขาวอ่านง่ายประหยัดหมึก) */
     @media print {
       .no-print, .bigscreen-overlay { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff !important; background-image: none !important; }
       .container { max-width: 100%; padding: 0; }
       .customer-grid { display: block; }
       .card { break-inside: avoid; margin-bottom: 10px; border: 1px solid #cbd5e1; }
@@ -256,7 +376,8 @@
   <!-- หน้า Login -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
-      <h2 style="margin:0 0 6px; font-size:22px;">เข้าสู่ระบบ</h2>
+      <div class="xmas-login-badge">🎄 Merry Christmas & Happy Selling</div>
+      <h2 style="margin:0 0 6px; font-size:22px; color:#7f1d1d;">เข้าสู่ระบบ</h2>
       <p style="margin:0 0 20px; color:var(--muted); font-size:14px;">ระบบโทรเสนอขายสินค้า (ล็อกอินครั้งเดียว)</p>
 
       <label>ชื่อผู้ใช้</label>
@@ -265,7 +386,7 @@
       <label>รหัสผ่าน</label>
       <input type="password" id="passInp" placeholder="กรอกรหัสผ่าน">
 
-      <button class="btn btn-primary btn-full" id="btnLogin" onclick="doLogin()">เข้าสู่ระบบ</button>
+      <button class="btn btn-primary btn-full" id="btnLogin" onclick="doLogin()">🎅 เข้าสู่ระบบ</button>
       <p id="loginErr" style="color:var(--red); font-size:14px; text-align:center; margin-top:12px;"></p>
     </div>
   </div>
@@ -274,14 +395,14 @@
   <div id="mainView" style="display:none;">
     <div class="topbar no-print">
       <div>
-        <div class="topbar-title" id="salesNameLabel">เซลล์: -</div>
-        <div class="topbar-sub" id="syncStatus">พร้อมใช้งาน</div>
+        <div class="topbar-title" id="salesNameLabel">🎄 เซลล์: -</div>
+        <div class="topbar-sub" id="syncStatus">❄️ พร้อมใช้งาน</div>
       </div>
       <div class="top-actions">
         <button class="btn btn-outline btn-sm" onclick="fetchData()">↻ รีเฟรช</button>
-        <button class="btn btn-outline btn-sm" onclick="openBigScreen()">🖥️ จอใหญ่</button>
+        <button class="btn btn-outline btn-sm" onclick="openBigScreen()">🎄 จอใหญ่</button>
         <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
-        <button class="btn btn-outline btn-sm" onclick="doLogout()" style="color:var(--red);">ออก</button>
+        <button class="btn btn-logout btn-sm" onclick="doLogout()">ออก</button>
       </div>
     </div>
 
@@ -315,28 +436,28 @@
       </div>
 
       <!-- หัวข้อรายงาน -->
-      <div style="margin-bottom:10px; font-weight:700; font-size:16px;" id="reportHeader">
-        สรุปผลการโทร
+      <div class="report-banner" id="reportHeader">
+        🎄 สรุปผลการโทร
       </div>
 
       <!-- แถวที่ 1: สถานะการโทรหลัก -->
       <div class="stats-row">
         <div class="stat-box" id="statCardDone" onclick="filterByStatCard('โทรแล้ว')">
-          <div class="stat-label">โทรแล้วทั้งหมด</div>
-          <div class="stat-val" style="color:var(--green);" id="numDone">0</div>
-          <div class="stat-pct" style="color:var(--green);" id="pctDone">0%</div>
+          <div class="stat-label">🔔 โทรแล้วทั้งหมด</div>
+          <div class="stat-val" style="color:#15803d;" id="numDone">0</div>
+          <div class="stat-pct" style="color:#15803d;" id="pctDone">0%</div>
           <div class="stat-hint" id="hintDone">คลิกเพื่อดูรายการ</div>
         </div>
         <div class="stat-box" id="statCardWait" onclick="filterByStatCard('WAIT')">
-          <div class="stat-label">ยังไม่โทร</div>
-          <div class="stat-val" style="color:var(--primary);" id="numWait">0</div>
-          <div class="stat-pct" style="color:var(--primary);" id="pctWait">0%</div>
+          <div class="stat-label">❄️ ยังไม่โทร</div>
+          <div class="stat-val" style="color:#b45309;" id="numWait">0</div>
+          <div class="stat-pct" style="color:#b45309;" id="pctWait">0%</div>
           <div class="stat-hint" id="hintWait">คลิกเพื่อดูรายการ</div>
         </div>
         <div class="stat-box" id="statCardSkip" onclick="filterByStatCard('ข้าม')">
-          <div class="stat-label">กดข้าม</div>
-          <div class="stat-val" style="color:var(--amber);" id="numSkip">0</div>
-          <div class="stat-pct" style="color:var(--amber);" id="pctSkip">0%</div>
+          <div class="stat-label">🦌 กดข้าม</div>
+          <div class="stat-val" style="color:#d97706;" id="numSkip">0</div>
+          <div class="stat-pct" style="color:#d97706;" id="pctSkip">0%</div>
           <div class="stat-hint" id="hintSkip">คลิกเพื่อดูรายการ</div>
         </div>
       </div>
@@ -344,22 +465,22 @@
       <!-- แถวที่ 2: ผลลัพธ์จากการโทร -->
       <div class="stats-row">
         <div class="stat-box" id="statCardSold" onclick="filterByStatCard('SOLD')">
-          <div class="stat-label">ขายได้</div>
-          <div class="stat-val" style="color:var(--emerald);" id="numSold">0</div>
-          <div class="stat-pct" style="color:var(--emerald);" id="pctSold">0%</div>
-          <div class="stat-sub-badge" id="qtySoldBadge">รวม 0 ชิ้น</div>
+          <div class="stat-label">🎁 ขายได้</div>
+          <div class="stat-val" style="color:#166534;" id="numSold">0</div>
+          <div class="stat-pct" style="color:#166534;" id="pctSold">0%</div>
+          <div class="stat-sub-badge" id="qtySoldBadge">⭐ รวม 0 ชิ้น</div>
           <div class="stat-hint" id="hintSold">คลิกเพื่อดูรายการ</div>
         </div>
         <div class="stat-box" id="statCardPending" onclick="filterByStatCard('PENDING')">
-          <div class="stat-label">รอตัดสินใจ</div>
-          <div class="stat-val" style="color:var(--purple);" id="numPending">0</div>
-          <div class="stat-pct" style="color:var(--purple);" id="pctPending">0%</div>
+          <div class="stat-label">🕯️ รอตัดสินใจ</div>
+          <div class="stat-val" style="color:#7e22ce;" id="numPending">0</div>
+          <div class="stat-pct" style="color:#7e22ce;" id="pctPending">0%</div>
           <div class="stat-hint" id="hintPending">คลิกเพื่อดูรายการ</div>
         </div>
         <div class="stat-box" id="statCardReject" onclick="filterByStatCard('REJECT')">
-          <div class="stat-label">ยังไม่สนใจ</div>
-          <div class="stat-val" style="color:var(--red);" id="numReject">0</div>
-          <div class="stat-pct" style="color:var(--red);" id="pctReject">0%</div>
+          <div class="stat-label">🎀 ยังไม่สนใจ</div>
+          <div class="stat-val" style="color:#b91c1c;" id="numReject">0</div>
+          <div class="stat-pct" style="color:#b91c1c;" id="pctReject">0%</div>
           <div class="stat-hint" id="hintReject">คลิกเพื่อดูรายการ</div>
         </div>
       </div>
@@ -374,18 +495,21 @@
     </div>
   </div>
 
-  <!-- หน้าพรีวิวจอใหญ่ ขนาด 16:9 -->
+  <!-- หน้าพรีวิวจอใหญ่ ขนาด 16:9 ธีมคริสต์มาส -->
   <div id="bigScreenOverlay" class="bigscreen-overlay">
     <div class="bs-stage">
+      <!-- ชั้นเกล็ดหิมะตกเบาๆ -->
+      <div class="snow-layer" id="snowLayer"></div>
+
       <div class="bs-sticky-top">
         <div class="bs-header">
           <div>
-            <div class="bs-title" id="bsTitle">สรุปผลการโทรเสนอขายสินค้า</div>
+            <div class="bs-title" id="bsTitle">🎄 สรุปผลการโทรเสนอขายสินค้า</div>
             <div class="bs-sub" id="bsSub">กำลังโหลดข้อมูล...</div>
           </div>
           <div class="bs-controls">
-            <button class="btn btn-outline btn-sm" onclick="fetchData()" style="background:#1e293b; color:#f8fafc; border-color:#334155;">↻ อัปเดตข้อมูล</button>
-            <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#1e293b; color:#f8fafc; border-color:#334155;">▶ เลื่อนอัตโนมัติ: ปิด</button>
+            <button class="btn btn-outline btn-sm" onclick="fetchData()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
+            <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
             <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
               <option value="0.8">ความเร็ว: ช้า</option>
               <option value="1.6" selected>ความเร็ว: ปกติ</option>
@@ -399,47 +523,47 @@
         <div class="bs-stats-grid">
           <div class="bs-stat-card">
             <div>
-              <div class="bs-stat-name">โทรแล้วทั้งหมด</div>
+              <div class="bs-stat-name">🔔 โทรแล้วทั้งหมด</div>
               <div class="bs-stat-num" style="color:#4ade80;" id="bsNumDone">0</div>
             </div>
             <div class="bs-stat-pct" style="color:#4ade80;" id="bsPctDone">0%</div>
           </div>
           <div class="bs-stat-card">
             <div>
-              <div class="bs-stat-name">ยังไม่โทร</div>
-              <div class="bs-stat-num" style="color:#60a5fa;" id="bsNumWait">0</div>
+              <div class="bs-stat-name">❄️ ยังไม่โทร</div>
+              <div class="bs-stat-num" style="color:#fde047;" id="bsNumWait">0</div>
             </div>
-            <div class="bs-stat-pct" style="color:#60a5fa;" id="bsPctWait">0%</div>
+            <div class="bs-stat-pct" style="color:#fde047;" id="bsPctWait">0%</div>
           </div>
           <div class="bs-stat-card">
             <div>
-              <div class="bs-stat-name">กดข้าม</div>
-              <div class="bs-stat-num" style="color:#fbbf24;" id="bsNumSkip">0</div>
+              <div class="bs-stat-name">🦌 กดข้าม</div>
+              <div class="bs-stat-num" style="color:#fb923c;" id="bsNumSkip">0</div>
             </div>
-            <div class="bs-stat-pct" style="color:#fbbf24;" id="bsPctSkip">0%</div>
+            <div class="bs-stat-pct" style="color:#fb923c;" id="bsPctSkip">0%</div>
           </div>
         </div>
 
         <!-- สรุป 3 ผลลัพธ์ -->
         <div class="bs-stats-grid">
-          <div class="bs-stat-card">
+          <div class="bs-stat-card bs-card-sold">
             <div>
-              <div class="bs-stat-name">ขายได้</div>
-              <div class="bs-stat-num" style="color:#34d399;" id="bsNumSold">0</div>
-              <div class="bs-stat-sub" id="bsQtySold">รวม 0 ชิ้น</div>
+              <div class="bs-stat-name">🎁 ขายได้</div>
+              <div class="bs-stat-num" style="color:#4ade80;" id="bsNumSold">0</div>
+              <div class="bs-stat-sub" id="bsQtySold">⭐ รวม 0 ชิ้น</div>
             </div>
-            <div class="bs-stat-pct" style="color:#34d399;" id="bsPctSold">0%</div>
+            <div class="bs-stat-pct" style="color:#fde047;" id="bsPctSold">0%</div>
           </div>
           <div class="bs-stat-card">
             <div>
-              <div class="bs-stat-name">รอตัดสินใจ</div>
-              <div class="bs-stat-num" style="color:#c084fc;" id="bsNumPending">0</div>
+              <div class="bs-stat-name">🕯️ รอตัดสินใจ</div>
+              <div class="bs-stat-num" style="color:#e879f9;" id="bsNumPending">0</div>
             </div>
-            <div class="bs-stat-pct" style="color:#c084fc;" id="bsPctPending">0%</div>
+            <div class="bs-stat-pct" style="color:#e879f9;" id="bsPctPending">0%</div>
           </div>
           <div class="bs-stat-card">
             <div>
-              <div class="bs-stat-name">ยังไม่สนใจ</div>
+              <div class="bs-stat-name">🎀 ยังไม่สนใจ</div>
               <div class="bs-stat-num" style="color:#f87171;" id="bsNumReject">0</div>
             </div>
             <div class="bs-stat-pct" style="color:#f87171;" id="bsPctReject">0%</div>
@@ -449,7 +573,7 @@
 
       <!-- ตารางสรุปรายการที่มีบันทึกหมายเหตุ/ผลลัพธ์ -->
       <div class="bs-table-box" id="bsTableBox">
-        <div class="bs-table-title" id="bsTableTitle">รายการที่มีการบันทึกผลและหมายเหตุ (สูงสุด 100 รายการล่าสุด)</div>
+        <div class="bs-table-title" id="bsTableTitle">🎅 รายการที่มีการบันทึกผลและหมายเหตุ (สูงสุด 100 รายการล่าสุด)</div>
         <table class="bs-table">
           <thead>
             <tr>
@@ -470,15 +594,15 @@
   <div id="noteModal" class="modal-backdrop no-print" onclick="if(event.target === this) closeModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-        <h3 style="margin:0 0 4px;" id="mTitle">บันทึกหมายเหตุ</h3>
+        <h3 style="margin:0 0 4px; color:#7f1d1d;" id="mTitle">บันทึกหมายเหตุ</h3>
         <button class="btn btn-outline btn-sm" onclick="closeModal()" style="padding:5px 10px;">✕ ปิด</button>
       </div>
-      <div style="font-size:14px; color:var(--primary); font-weight:600; margin-bottom:12px;" id="mSub"></div>
+      <div style="font-size:14px; color:#15803d; font-weight:700; margin-bottom:12px;" id="mSub"></div>
 
       <label style="font-size:13px; color:var(--muted);">เลือกผลลัพธ์ด่วน:</label>
       <div class="quick-tags" id="quickTagGroup">
-        <button type="button" class="q-btn q-sold" onclick="selectOutcomeOption('SOLD')">✓ ขายได้</button>
-        <button type="button" class="q-btn q-pending" onclick="selectOutcomeOption('PENDING')">⏳ รอตัดสินใจ</button>
+        <button type="button" class="q-btn q-sold" onclick="selectOutcomeOption('SOLD')">🎁 ขายได้</button>
+        <button type="button" class="q-btn q-pending" onclick="selectOutcomeOption('PENDING')">🕯️ รอตัดสินใจ</button>
         <button type="button" class="q-btn q-reject" onclick="selectOutcomeOption('REJECT')">✕ ยังไม่สนใจ</button>
       </div>
 
@@ -486,11 +610,11 @@
       <div class="qty-box" id="soldQtyRow">
         <label for="soldQtyInp">📦 จำนวนชิ้น (คอลัมน์ N):</label>
         <input type="number" id="soldQtyInp" min="1" step="1" placeholder="0">
-        <span style="font-size:13px; font-weight:700; color:#065f46;">ชิ้น</span>
+        <span style="font-size:13px; font-weight:700; color:#14532d;">ชิ้น</span>
       </div>
 
       <textarea id="mTextarea" rows="4" oninput="syncOutcomeFromText()" placeholder="พิมพ์รายละเอียดผลการโทร หรือเหตุผลเพิ่มเติม..."></textarea>
-      <button class="btn btn-primary btn-full" onclick="confirmNote()">บันทึกข้อมูล</button>
+      <button class="btn btn-primary btn-full" onclick="confirmNote()">🎄 บันทึกข้อมูล</button>
       <button class="btn btn-outline btn-full" id="mCancelBtn" onclick="closeModal()" style="margin-top:8px;">ปิดหน้าต่าง</button>
     </div>
   </div>
@@ -517,12 +641,30 @@
   let bigScreenRefreshTimer = null;
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000; // ออโต้รีเฟรชทุก 10 นาที
   let lastBigScreenRefreshTime = "";
+  let snowInitialized = false;
+
+  function initSnowflakes() {
+    if (snowInitialized) return;
+    const layer = document.getElementById("snowLayer");
+    if (!layer) return;
+    snowInitialized = true;
+    const icons = ["❄", "❅", "❆", "•"];
+    for (let i = 0; i < 24; i++) {
+      const el = document.createElement("div");
+      el.className = "snowflake";
+      el.innerText = icons[i % icons.length];
+      el.style.left = `${(i * 4.2 + (i % 3) * 1.5) % 100}%`;
+      el.style.fontSize = `${10 + (i % 4) * 4}px`;
+      el.style.animationDuration = `${9 + (i % 7) * 2.2}s`;
+      el.style.animationDelay = `-${(i % 10) * 1.3}s`;
+      layer.appendChild(el);
+    }
+  }
 
   function normalizeStatus(item) {
     const raw = String((item && item.status) || "").trim();
     if (raw === "ข้าม") return "ข้าม";
     if (raw === "โทรแล้ว") return "โทรแล้ว";
-    // หากมีผลลัพธ์ในหมายเหตุหรือมีจำนวนชิ้น ถือว่าดำเนินการ/โทรแล้ว
     if (getOutcomeFromItem(item) !== "NONE" || Number(item && item.qty) > 0) {
       return "โทรแล้ว";
     }
@@ -591,6 +733,7 @@
   });
 
   window.addEventListener("DOMContentLoaded", () => {
+    initSnowflakes();
     if (salesUser) {
       openMainApp();
     }
@@ -629,7 +772,7 @@
     } catch (e) {
       errEl.innerText = "เชื่อมต่อไม่ได้ กรุณาตรวจสอบสิทธิ์ Deploy (Anyone)";
     } finally {
-      btn.innerText = "เข้าสู่ระบบ";
+      btn.innerText = "🎅 เข้าสู่ระบบ";
       btn.disabled = false;
     }
   }
@@ -642,7 +785,7 @@
   function openMainApp() {
     document.getElementById("loginView").style.display = "none";
     document.getElementById("mainView").style.display = "block";
-    document.getElementById("salesNameLabel").innerText = "เซลล์: " + salesUser;
+    document.getElementById("salesNameLabel").innerText = "🎄 เซลล์: " + salesUser;
     fetchData();
   }
 
@@ -650,8 +793,8 @@
     const statusEl = document.getElementById("syncStatus");
     const grid = document.getElementById("gridContainer");
     if (!silent) {
-      statusEl.innerText = "กำลังดึงข้อมูลจากชีต...";
-      grid.innerHTML = `<div style="padding:20px; color:#64748b;">กำลังโหลดรายชื่อลูกค้า...</div>`;
+      statusEl.innerText = "❄️ กำลังดึงข้อมูลจากชีต...";
+      grid.innerHTML = `<div style="padding:20px; color:#57534e;">กำลังโหลดรายชื่อลูกค้า...</div>`;
     }
 
     try {
@@ -666,7 +809,7 @@
       customers = data;
       buildFilterDropdowns();
       applySavedStateAndRender();
-      statusEl.innerText = `พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ)`;
+      statusEl.innerText = `❄️ พร้อมใช้งาน (${customers.length.toLocaleString()} รายการ)`;
       if (!silent && !isBigScreenOpen) {
         checkUnfinishedNote();
       }
@@ -786,7 +929,7 @@
     const zoneText = zoneVal === "ALL" ? "ทุกเขตการขาย" : zoneVal;
     const typeText = typeVal === "ALL" ? "ทุกประเภทลูกค้า" : typeVal;
     document.getElementById("reportHeader").innerText =
-      `สรุปผลการโทร: ${zoneText} • ${typeText} | ผู้โทร: ${salesUser}`;
+      `🎄 สรุปผลการโทร: ${zoneText} • ${typeText} | ผู้โทร: ${salesUser}`;
 
     const groupScope = customers.filter(c => {
       const okZone = zoneVal === "ALL" || c.zone === zoneVal;
@@ -823,7 +966,7 @@
     document.getElementById("pctSkip").innerText = pSkip;
 
     document.getElementById("numSold").innerText = sold.toLocaleString();
-    document.getElementById("qtySoldBadge").innerText = `รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
+    document.getElementById("qtySoldBadge").innerText = `⭐ รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
     document.getElementById("numPending").innerText = pending.toLocaleString();
     document.getElementById("numReject").innerText = reject.toLocaleString();
 
@@ -877,7 +1020,7 @@
 
       if (normStatus === "โทรแล้ว") {
         if (outcome === "SOLD") {
-          badge = `<span class="pill pill-sold">ขายได้ (${soldQty} ชิ้น) • ${c.caller}</span>`;
+          badge = `<span class="pill pill-sold">🎁 ขายได้ (${soldQty} ชิ้น) • ${c.caller}</span>`;
           cardStyle += " is-sold";
         } else if (outcome === "PENDING") {
           badge = `<span class="pill pill-pending">รอตัดสินใจ • ${c.caller}</span>`;
@@ -1001,6 +1144,7 @@
   }
 
   function openBigScreen() {
+    initSnowflakes();
     isBigScreenOpen = true;
     scrollAccumulator = 0;
     const overlay = document.getElementById("bigScreenOverlay");
@@ -1023,7 +1167,7 @@
     const refreshInfo = lastBigScreenRefreshTime
       ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
       : " | ออโต้รีเฟรชทุก 10 นาที";
-    document.getElementById("bsTitle").innerText = `สรุปผลการโทร: ${zoneText} • ${typeText}`;
+    document.getElementById("bsTitle").innerText = `🎄 สรุปผลการโทร: ${zoneText} • ${typeText}`;
     document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ${refreshInfo}`;
 
     document.getElementById("bsNumDone").innerText = done.toLocaleString();
@@ -1034,7 +1178,7 @@
     document.getElementById("bsPctSkip").innerText = pSkip;
 
     document.getElementById("bsNumSold").innerText = `${sold.toLocaleString()} ราย`;
-    document.getElementById("bsQtySold").innerText = `รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
+    document.getElementById("bsQtySold").innerText = `⭐ รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
     document.getElementById("bsNumPending").innerText = pending.toLocaleString();
     document.getElementById("bsNumReject").innerText = reject.toLocaleString();
     document.getElementById("bsPctSold").innerText = pSold;
@@ -1048,7 +1192,7 @@
 
     const tbody = document.getElementById("bsTableBody");
     if (notedItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:24px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#fde68a; padding:24px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</td></tr>`;
       return;
     }
 
@@ -1057,20 +1201,20 @@
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
       let statusLabel = normStatus === "WAIT" ? "ยังไม่โทร" : normStatus;
-      let statusColor = "#94a3b8";
-      if (outcome === "SOLD") { statusLabel = `ขายได้ (${soldQty} ชิ้น)`; statusColor = "#34d399"; }
-      else if (outcome === "PENDING") { statusLabel = "รอตัดสินใจ"; statusColor = "#c084fc"; }
-      else if (outcome === "REJECT") { statusLabel = "ยังไม่สนใจ"; statusColor = "#f87171"; }
-      else if (normStatus === "โทรแล้ว") { statusLabel = "โทรแล้ว"; statusColor = "#4ade80"; }
-      else if (normStatus === "ข้าม") { statusLabel = "ข้าม"; statusColor = "#fbbf24"; }
+      let statusColor = "#cbd5e1";
+      if (outcome === "SOLD") { statusLabel = `🎁 ขายได้ (${soldQty} ชิ้น)`; statusColor = "#4ade80"; }
+      else if (outcome === "PENDING") { statusLabel = "🕯️ รอตัดสินใจ"; statusColor = "#e879f9"; }
+      else if (outcome === "REJECT") { statusLabel = "🎀 ยังไม่สนใจ"; statusColor = "#f87171"; }
+      else if (normStatus === "โทรแล้ว") { statusLabel = "🔔 โทรแล้ว"; statusColor = "#86efac"; }
+      else if (normStatus === "ข้าม") { statusLabel = "🦌 ข้าม"; statusColor = "#fb923c"; }
 
       return `
         <tr>
-          <td><b>${c.name}</b><br><span style="color:#94a3b8; font-size:13px;">${c.id}</span></td>
-          <td>${c.zone || "-"}<br><span style="color:#94a3b8; font-size:13px;">${c.custType || "-"}</span></td>
+          <td><b style="color:#ffffff;">${c.name}</b><br><span style="color:#a7f3d0; font-size:13px;">${c.id}</span></td>
+          <td>${c.zone || "-"}<br><span style="color:#fde68a; font-size:13px;">${c.custType || "-"}</span></td>
           <td><b style="color:${statusColor};">${statusLabel}</b></td>
-          <td>${c.caller || "-"}</td>
-          <td>${c.note || "<span style='color:#64748b;'>-</span>"}</td>
+          <td style="color:#fef3c7;">${c.caller || "-"}</td>
+          <td style="color:#f8fafc;">${c.note || "<span style='color:#94a3b8;'>-</span>"}</td>
         </tr>
       `;
     }).join("");
@@ -1084,8 +1228,8 @@
       scrollAccumulator = 0;
       const btn = document.getElementById("btnAutoScroll");
       btn.innerText = "⏸ เลื่อนอัตโนมัติ: เปิด";
-      btn.style.background = "#16a34a";
-      btn.style.borderColor = "#16a34a";
+      btn.style.background = "#b91c1c";
+      btn.style.borderColor = "#fca5a5";
       startAutoScroll();
     }
   }
@@ -1120,8 +1264,8 @@
     const btn = document.getElementById("btnAutoScroll");
     if (btn) {
       btn.innerText = "▶ เลื่อนอัตโนมัติ: ปิด";
-      btn.style.background = "#1e293b";
-      btn.style.borderColor = "#334155";
+      btn.style.background = "#133827";
+      btn.style.borderColor = "rgba(251,191,36,0.45)";
     }
   }
 
@@ -1268,7 +1412,7 @@
 
   async function sendUpdateToSheet(row, status, note, qty = 0) {
     const statusEl = document.getElementById("syncStatus");
-    statusEl.innerText = "กำลังบันทึก...";
+    statusEl.innerText = "❄️ กำลังบันทึก...";
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -1283,7 +1427,7 @@
         })
       });
       const data = await res.json();
-      statusEl.innerText = data.success ? "บันทึกข้อมูลเรียบร้อย" : "บันทึกไม่สำเร็จ";
+      statusEl.innerText = data.success ? "🎄 บันทึกข้อมูลเรียบร้อย" : "บันทึกไม่สำเร็จ";
     } catch (e) {
       statusEl.innerText = "บันทึกไม่สำเร็จ กรุณาลองใหม่";
     }
