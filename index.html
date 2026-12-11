@@ -1857,20 +1857,24 @@
     clearInterval(autoScrollTimer);
     autoScrollTimer = setInterval(() => {
       if (!isBigScreenOpen || !autoScrollEnabled) return;
-      const tableBox = document.getElementById("bsTableBox");
-      if (!tableBox) return;
 
-      const maxScroll = tableBox.scrollHeight - tableBox.clientHeight;
+      const isMobileView = window.innerWidth <= 900;
+      const scroller = isMobileView
+        ? document.getElementById("bigScreenOverlay")
+        : document.getElementById("bsTableBox");
+      if (!scroller) return;
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
       if (maxScroll <= 2) return;
 
       scrollAccumulator += autoScrollSpeed;
       if (scrollAccumulator >= 1) {
         const movePx = Math.floor(scrollAccumulator);
         scrollAccumulator -= movePx;
-        if (tableBox.scrollTop + movePx >= maxScroll) {
-          tableBox.scrollTop = 0;
+        if (scroller.scrollTop + movePx >= maxScroll) {
+          scroller.scrollTop = 0;
         } else {
-          tableBox.scrollTop += movePx;
+          scroller.scrollTop += movePx;
         }
       }
     }, 25);
