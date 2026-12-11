@@ -351,7 +351,7 @@
         radial-gradient(circle at 10% 0%, rgba(220, 38, 38, 0.22) 0%, transparent 38%),
         radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.18) 0%, transparent 38%),
         linear-gradient(160deg, #0b291c 0%, #081c14 55%, #160c10 100%);
-      padding: 16px 24px 18px;
+      padding: 14px 22px 16px;
       display: flex; flex-direction: column;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(251, 191, 36, 0.35);
       border: 2px solid #d97706;
@@ -373,19 +373,19 @@
       100% { transform: translateY(105vh) translateX(22px) rotate(360deg); opacity: 0; }
     }
 
-    .bs-sticky-top, .bs-table-box { position: relative; z-index: 2; }
+    .bs-sticky-top, .bs-ticker-box, .bs-table-box { position: relative; z-index: 2; }
 
     .bs-sticky-top {
       flex-shrink: 0;
       background: rgba(8, 28, 20, 0.72);
       backdrop-filter: blur(6px);
-      padding: 10px 14px 8px;
+      padding: 9px 14px 7px;
       border-radius: 16px;
       border: 1px solid rgba(251, 191, 36, 0.28);
     }
     .bs-header {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 8px;
+      flex-wrap: wrap; padding-bottom: 7px; margin-bottom: 7px;
       border-bottom: 1px solid rgba(251, 191, 36, 0.25);
     }
     .bs-title {
@@ -400,41 +400,127 @@
     }
 
     .bs-stats-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 7px;
     }
     .bs-stat-card {
       background: linear-gradient(145deg, rgba(16, 48, 34, 0.92) 0%, rgba(11, 32, 23, 0.95) 100%);
       border: 1px solid rgba(251, 191, 36, 0.32);
-      border-radius: 14px;
-      padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-radius: 13px;
+      padding: 7px 14px; display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
     .bs-stat-card.bs-card-sold {
       background: linear-gradient(145deg, rgba(127, 29, 29, 0.55) 0%, rgba(16, 48, 34, 0.95) 100%);
       border-color: rgba(252, 211, 77, 0.6);
     }
-    .bs-stat-name { font-size: clamp(13px, 1.15vw, 16px); font-weight: 700; color: #fef3c7; }
-    .bs-stat-num { font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.05; }
-    .bs-stat-sub { font-size: clamp(12px, 1.05vw, 15px); font-weight: 800; color: #fde047; margin-top: 2px; }
+    .bs-stat-name { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; color: #fef3c7; }
+    .bs-stat-num { font-size: clamp(20px, 2vw, 28px); font-weight: 800; line-height: 1.05; }
+    .bs-stat-sub { font-size: clamp(11px, 1vw, 14px); font-weight: 800; color: #fde047; margin-top: 2px; }
     .bs-stat-pct {
-      font-size: clamp(14px, 1.3vw, 18px); font-weight: 800; padding: 3px 10px;
+      font-size: clamp(13px, 1.2vw, 16px); font-weight: 800; padding: 2px 9px;
       border-radius: 9px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
     }
+
+    /* แถบฟีดรันทีละเคส (คล้ายข้อความแจ้งเตือน/SMS บนจอใหญ่) */
+    .bs-ticker-box {
+      flex-shrink: 0;
+      margin-top: 8px;
+      background: linear-gradient(90deg, rgba(127, 29, 29, 0.48) 0%, rgba(16, 52, 36, 0.92) 55%, rgba(16, 52, 36, 0.92) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-left: 5px solid #fbbf24;
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+    .bs-ticker-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .bs-ticker-badge {
+      flex-shrink: 0;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fde047;
+      font-weight: 800;
+      font-size: clamp(12px, 1.05vw, 14px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bs-ticker-content {
+      min-width: 0;
+      flex: 1;
+      transition: opacity 0.25s ease;
+    }
+    .bs-ticker-top {
+      font-size: clamp(12px, 1.05vw, 14px);
+      font-weight: 700;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bs-ticker-top span.meta-sub {
+      color: #fcd34d;
+      font-weight: 500;
+      font-size: 0.92em;
+    }
+    .bs-ticker-msg {
+      font-size: clamp(16px, 1.45vw, 21px);
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .bs-ticker-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bs-ticker-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      min-width: 46px;
+      text-align: center;
+    }
+    .bs-ticker-btn {
+      background: rgba(19, 56, 39, 0.95);
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bs-ticker-btn:hover { background: rgba(185, 28, 28, 0.85); }
 
     .bs-table-box {
       flex: 1; min-height: 0;
       background: rgba(9, 29, 20, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 16px;
-      padding: 0 18px 14px; margin-top: 10px; overflow-y: auto;
+      padding: 0 18px 12px; margin-top: 8px; overflow-y: auto;
     }
     .bs-table-title {
-      font-size: clamp(14px, 1.25vw, 17px); font-weight: 800; padding: 12px 0 10px; color: #fde68a;
+      font-size: clamp(14px, 1.2vw, 16px); font-weight: 800; padding: 10px 0 8px; color: #fde68a;
       position: sticky; top: 0; background: #0a2217; z-index: 5;
       border-bottom: 1px solid rgba(251, 191, 36, 0.28);
     }
-    .bs-table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1.15vw, 16px); }
+    .bs-table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1.1vw, 15px); }
     .bs-table th, .bs-table td {
-      padding: 10px 12px; border-bottom: 1px solid rgba(251, 191, 36, 0.14); text-align: left; vertical-align: top;
+      padding: 8px 12px; border-bottom: 1px solid rgba(251, 191, 36, 0.14); text-align: left; vertical-align: top;
     }
     .bs-table th {
       color: #fcd34d; font-weight: 700;
@@ -654,6 +740,23 @@
         </div>
       </div>
 
+      <!-- แถบฟีดรันทีละเคส -->
+      <div class="bs-ticker-box" id="bsTickerBox">
+        <div class="bs-ticker-main">
+          <span class="bs-ticker-badge" id="bsTickerBadge">💬 เคสเด่น</span>
+          <div class="bs-ticker-content" id="bsTickerContent">
+            <div class="bs-ticker-top">กำลังรวบรวมเคสล่าสุด...</div>
+            <div class="bs-ticker-msg">ระบบจะหมุนแสดงรายละเอียดทีละเคสอัตโนมัติ</div>
+          </div>
+        </div>
+        <div class="bs-ticker-actions">
+          <button type="button" class="bs-ticker-btn" onclick="stepTicker(-1)" title="เคสก่อนหน้า">◀</button>
+          <span class="bs-ticker-counter" id="bsTickerCounter">0/0</span>
+          <button type="button" class="bs-ticker-btn" onclick="stepTicker(1)" title="เคสถัดไป">▶</button>
+          <button type="button" class="bs-ticker-btn" id="btnToggleTicker" onclick="toggleTickerPlay()">⏸ หยุดฟีด</button>
+        </div>
+      </div>
+
       <div class="bs-table-box" id="bsTableBox">
         <div class="bs-table-title" id="bsTableTitle">🎅 รายการที่มีการบันทึกผลและหมายเหตุ (สูงสุด 100 รายการล่าสุด)</div>
         <table class="bs-table">
@@ -726,6 +829,12 @@
   const BIG_SCREEN_REFRESH_MS = 10 * 60 * 1000;
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
+
+  let tickerItems = [];
+  let tickerIndex = 0;
+  let tickerTimer = null;
+  let tickerPlaying = true;
+  const TICKER_INTERVAL_MS = 4500;
 
   const OUTCOME_TAG_MAP = {
     SOLD: "[ขายได้]",
@@ -1419,6 +1528,8 @@
     initSnowflakes();
     isBigScreenOpen = true;
     scrollAccumulator = 0;
+    tickerPlaying = true;
+    updateTickerPlayBtn();
     const overlay = document.getElementById("bigScreenOverlay");
     const tableBox = document.getElementById("bsTableBox");
     overlay.style.display = "flex";
@@ -1426,13 +1537,98 @@
     if (tableBox) tableBox.scrollTop = 0;
     startBigScreenAutoRefresh();
     renderUI();
+    startTickerLoop();
   }
 
   function closeBigScreen() {
     isBigScreenOpen = false;
     stopBigScreenAutoRefresh();
     stopAutoScroll();
+    stopTickerLoop();
     document.getElementById("bigScreenOverlay").style.display = "none";
+  }
+
+  function startTickerLoop() {
+    stopTickerLoop();
+    if (!tickerPlaying || !isBigScreenOpen) return;
+    tickerTimer = setInterval(() => {
+      if (!isBigScreenOpen || !tickerPlaying || tickerItems.length <= 1) return;
+      tickerIndex = (tickerIndex + 1) % tickerItems.length;
+      renderTickerCard();
+    }, TICKER_INTERVAL_MS);
+  }
+
+  function stopTickerLoop() {
+    clearInterval(tickerTimer);
+    tickerTimer = null;
+  }
+
+  function toggleTickerPlay() {
+    tickerPlaying = !tickerPlaying;
+    updateTickerPlayBtn();
+    if (tickerPlaying) {
+      startTickerLoop();
+    } else {
+      stopTickerLoop();
+    }
+  }
+
+  function updateTickerPlayBtn() {
+    const btn = document.getElementById("btnToggleTicker");
+    if (!btn) return;
+    btn.innerText = tickerPlaying ? "⏸ หยุดฟีด" : "▶ เล่นฟีด";
+  }
+
+  function stepTicker(delta) {
+    if (!tickerItems.length) return;
+    tickerIndex = (tickerIndex + delta + tickerItems.length) % tickerItems.length;
+    renderTickerCard();
+    if (tickerPlaying) {
+      startTickerLoop();
+    }
+  }
+
+  function renderTickerCard() {
+    const badgeEl = document.getElementById("bsTickerBadge");
+    const contentEl = document.getElementById("bsTickerContent");
+    const counterEl = document.getElementById("bsTickerCounter");
+    if (!badgeEl || !contentEl || !counterEl) return;
+
+    if (!tickerItems.length) {
+      badgeEl.innerText = "💬 เคสเด่น";
+      counterEl.innerText = "0/0";
+      contentEl.innerHTML = `
+        <div class="bs-ticker-top">ยังไม่มีเคสที่บันทึกผลหรือหมายเหตุในกลุ่มนี้</div>
+        <div class="bs-ticker-msg">เมื่อมีการบันทึกผลการโทรหรือหมายเหตุ ระบบจะนำมาแสดงทีละเคสที่นี่</div>
+      `;
+      return;
+    }
+
+    if (tickerIndex >= tickerItems.length) tickerIndex = 0;
+    const c = tickerItems[tickerIndex];
+    const normStatus = normalizeStatus(c);
+    const outcome = getOutcomeFromItem(c);
+    const soldQty = getQtyFromItem(c);
+
+    let badgeText = "🔔 โทรแล้ว";
+    if (outcome === "SOLD") badgeText = `🎁 ขายได้ (${soldQty} ชิ้น)`;
+    else if (outcome === "PENDING") badgeText = "🕯️ รอตัดสินใจ";
+    else if (outcome === "REJECT") badgeText = "🎀 ยังไม่สนใจ";
+    else if (normStatus === "ข้าม") badgeText = "🦌 ข้าม";
+
+    badgeEl.innerText = badgeText;
+    counterEl.innerText = `${tickerIndex + 1}/${tickerItems.length}`;
+
+    const messageText = c.note
+      ? c.note
+      : (outcome === "SOLD" ? `ปิดการขายจำนวน ${soldQty} ชิ้น` : `อัปเดตสถานะเป็น "${badgeText}"`);
+
+    contentEl.innerHTML = `
+      <div class="bs-ticker-top">
+        ${c.name} <span class="meta-sub">(${c.id || "-"} • ${c.zone || "-"}${c.custType ? " / " + c.custType : ""}) • ผู้บันทึก: ${c.caller || "-"} • ${c.updatedAt || "-"}</span>
+      </div>
+      <div class="bs-ticker-msg">💬 ${messageText}</div>
+    `;
   }
 
   function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
@@ -1465,6 +1661,16 @@
         return b.row - a.row;
       })
       .slice(0, 100);
+
+    // จัดลำดับเคสในฟีด: เคส "ขายได้" ขึ้นก่อน ตามด้วยรายการที่อัปเดตล่าสุด
+    tickerItems = [...notedItems].sort((a, b) => {
+      const aSold = getOutcomeFromItem(a) === "SOLD" ? 1 : 0;
+      const bSold = getOutcomeFromItem(b) === "SOLD" ? 1 : 0;
+      if (aSold !== bSold) return bSold - aSold;
+      const tDiff = parseThaiDateTimeToMs(b.updatedAt) - parseThaiDateTimeToMs(a.updatedAt);
+      return tDiff !== 0 ? tDiff : b.row - a.row;
+    });
+    renderTickerCard();
 
     const tbody = document.getElementById("bsTableBody");
     if (notedItems.length === 0) {
@@ -1625,7 +1831,6 @@
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
 
-    // คัดลอกเบอร์โทรแรกของลูกค้าลงคลิปบอร์ดให้อัตโนมัติ เผื่อกดวางค้นหาใน LINE ได้เลย
     const phones = extractAllPhones(item.phoneRaw, item.contactRaw);
     if (phones.length > 0 && navigator.clipboard) {
       const cleanPhone = phones[0].replace(/[-\s]/g, "");
