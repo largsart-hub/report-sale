@@ -1624,6 +1624,7 @@
         phoneBtns = `<div style="font-size:13px; color:var(--red); padding:6px 0;">ไม่มีเบอร์โทรศัพท์</div>`;
       }
       phoneBtns += `<button type="button" class="btn btn-line" onclick="onLineCallClick(${c.row})">💬 โทร Line</button>`;
+      phoneBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="onExternalCallClick(${c.row})">📲 โทรจากที่อื่น</button>`;
 
       const showUpdated = (normStatus !== "WAIT" || c.updatedAt) && c.updatedAt;
 
@@ -2072,6 +2073,19 @@
     saveCustomersToLocalCache(customers);
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
+
+    function onExternalCallClick(row) {
+    const item = customers.find(c => c.row === row);
+    if (!item) return;
+    item.status = "โทรแล้ว";
+    item.caller = salesUser;
+    item.updatedAt = formatNowThai();
+    saveCustomersToLocalCache(customers);
+    renderUI();
+    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
+
+    openNoteModal(item, "โทรแล้ว", true, "บันทึกผล (โทรจากเครื่อง/ช่องทางอื่น)");
+  }
 
     const phones = extractAllPhones(item.phoneRaw, item.contactRaw);
     if (phones.length > 0 && navigator.clipboard) {
