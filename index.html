@@ -373,7 +373,7 @@
       100% { transform: translateY(105vh) translateX(22px) rotate(360deg); opacity: 0; }
     }
 
-    .bs-sticky-top, .bs-ticker-box, .bs-table-box { position: relative; z-index: 2; }
+    .bs-sticky-top, .bs-ticker-box, .bs-caller-bar, .bs-table-box { position: relative; z-index: 2; }
 
     .bs-sticky-top {
       flex-shrink: 0;
@@ -507,6 +507,53 @@
     }
     .bs-ticker-btn:hover { background: rgba(185, 28, 28, 0.85); }
 
+    /* แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง และโทรกี่ครั้ง (อัปเดตอัตโนมัติตามข้อมูลจริง) */
+    .bs-caller-bar {
+      flex-shrink: 0;
+      margin-top: 7px;
+      background: rgba(10, 34, 24, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bs-caller-label {
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .bs-caller-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .bs-caller-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(253, 224, 71, 0.32);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: clamp(12px, 0.95vw, 13px);
+      font-weight: 700;
+    }
+    .bs-caller-chip .cnt {
+      color: #4ade80;
+      font-weight: 800;
+    }
+    .bs-caller-chip .sold-mini {
+      color: #fde047;
+      font-size: 0.92em;
+    }
+
     .bs-table-box {
       flex: 1; min-height: 0;
       background: rgba(9, 29, 20, 0.85);
@@ -527,7 +574,8 @@
       background: linear-gradient(90deg, rgba(153, 27, 27, 0.45) 0%, rgba(20, 83, 45, 0.55) 100%);
     }
     .bs-table tr:last-child td { border-bottom: none; }
-/* รองรับการเปิด "จอใหญ่" บนโทรศัพท์และแท็บเล็ต */
+
+    /* รองรับการเปิด "จอใหญ่" บนโทรศัพท์และแท็บเล็ต */
     @media (max-width: 900px) {
       .bigscreen-overlay {
         align-items: stretch;
@@ -620,6 +668,13 @@
         padding-top: 6px;
       }
 
+      .bs-caller-bar {
+        padding: 8px 10px;
+      }
+      .bs-caller-chip {
+        font-size: 12px;
+      }
+
       /* แปลงตารางบนมือถือเป็นการ์ดอ่านง่าย ไม่ต้องเลื่อนซ้าย-ขวา */
       .bs-table-box {
         flex: none;
@@ -664,6 +719,7 @@
         font-size: 14px;
       }
     }
+
     /* Print Layout */
     @media print {
       .no-print, .bigscreen-overlay { display: none !important; }
@@ -890,6 +946,14 @@
           <span class="bs-ticker-counter" id="bsTickerCounter">0/0</span>
           <button type="button" class="bs-ticker-btn" onclick="stepTicker(1)" title="เคสถัดไป">▶</button>
           <button type="button" class="bs-ticker-btn" id="btnToggleTicker" onclick="toggleTickerPlay()">⏸ หยุดฟีด</button>
+        </div>
+      </div>
+
+      <!-- แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง โทรกี่ครั้ง -->
+      <div class="bs-caller-bar" id="bsCallerBar">
+        <span class="bs-caller-label">📞 ผู้โทรแล้ว:</span>
+        <div class="bs-caller-list" id="bsCallerList">
+          <span style="color:#94a3b8; font-size:12px;">กำลังคำนวณ...</span>
         </div>
       </div>
 
@@ -1767,7 +1831,46 @@
     `;
   }
 
+  function renderCallerSummary(groupScope) {
+    const listEl = document.getElementById("bsCallerList");
+    if (!listEl) return;
+
+    const map = new Map();
+    groupScope.forEach(c => {
+      if (normalizeStatus(c) !== "โทรแล้ว") return;
+      const name = String(c.caller || "").trim() || "ไม่ระบุผู้โทร";
+      if (!map.has(name)) {
+        map.set(name, { name, calls: 0, soldCount: 0, soldQty: 0 });
+      }
+      const entry = map.get(name);
+      entry.calls += 1;
+      if (getOutcomeFromItem(c) === "SOLD") {
+        entry.soldCount += 1;
+        entry.soldQty += getQtyFromItem(c);
+      }
+    });
+
+    const callers = [...map.values()].sort((a, b) => {
+      if (b.calls !== a.calls) return b.calls - a.calls;
+      return b.soldQty - a.soldQty;
+    });
+
+    if (!callers.length) {
+      listEl.innerHTML = `<span style="color:#cbd5e1; font-size:12px;">ยังไม่มีรายการโทรแล้วในกลุ่มนี้</span>`;
+      return;
+    }
+
+    listEl.innerHTML = callers.map(p => {
+      const soldPart = p.soldCount > 0
+        ? ` <span class="sold-mini">• ขาย ${p.soldCount} (${p.soldQty} ชิ้น)</span>`
+        : "";
+      return `<span class="bs-caller-chip"><span>${p.name}</span><span class="cnt">${p.calls.toLocaleString()} ครั้ง</span>${soldPart}</span>`;
+    }).join("");
+  }
+
   function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
+    renderCallerSummary(groupScope);
+
     const refreshInfo = lastBigScreenRefreshTime
       ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
       : " | ออโต้รีเฟรชทุก 10 นาที";
@@ -1798,7 +1901,6 @@
       })
       .slice(0, 100);
 
-    // จัดลำดับเคสในฟีด: เคส "ขายได้" ขึ้นก่อน ตามด้วยรายการที่อัปเดตล่าสุด
     tickerItems = [...notedItems].sort((a, b) => {
       const aSold = getOutcomeFromItem(a) === "SOLD" ? 1 : 0;
       const bSold = getOutcomeFromItem(b) === "SOLD" ? 1 : 0;
