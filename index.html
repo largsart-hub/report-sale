@@ -22,6 +22,8 @@
       --amber: #d97706;
       --red: #dc2626;
       --purple: #7e22ce;
+      --line-green: #06c755;
+      --line-dark: #05a847;
     }
 
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -183,8 +185,13 @@
     }
     .btn-call {
       background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      color: #fff; flex: 1; font-size: 15px; min-width: 140px;
+      color: #fff; flex: 1; font-size: 15px; min-width: 130px;
       box-shadow: 0 2px 8px rgba(21, 128, 61, 0.2);
+    }
+    .btn-line {
+      background: linear-gradient(135deg, var(--line-green) 0%, var(--line-dark) 100%);
+      color: #fff; font-size: 14px; padding: 10px 12px;
+      box-shadow: 0 2px 8px rgba(6, 199, 85, 0.22);
     }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: #44403c; }
     .btn-skip { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
@@ -290,7 +297,7 @@
     }
 
     .action-stack { display: flex; flex-direction: column; gap: 8px; }
-    .phone-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .phone-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Modal & Quick Tags */
@@ -698,6 +705,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
   const LOCAL_CACHE_KEY = "sales_customers_cache_v2";
   const TOPBAR_COLLAPSED_KEY = "sales_topbar_collapsed_v1";
+  const LINE_APP_URL = "https://line.me/R/";
 
   let customers = [];
   let currentFiltered = [];
@@ -801,9 +809,19 @@
   }
 
   function formatNowThai() {
-    const d = new Date();
-    const pad = n => String(n).padStart(2, "0");
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Bangkok",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+
+    const get = type => (parts.find(p => p.type === type) || {}).value || "00";
+    return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}:${get("second")}`;
   }
 
   function parseThaiDateTimeToMs(str) {
@@ -1296,6 +1314,7 @@
       } else {
         phoneBtns = `<div style="font-size:13px; color:var(--red); padding:6px 0;">ไม่มีเบอร์โทรศัพท์</div>`;
       }
+      phoneBtns += `<button type="button" class="btn btn-line" onclick="onLineCallClick(${c.row})">💬 โทร Line</button>`;
 
       const showUpdated = (normStatus !== "WAIT" || c.updatedAt) && c.updatedAt;
 
@@ -1583,6 +1602,7 @@
 
   function onCallClick(row) {
     const item = customers.find(c => c.row === row);
+    if (!item) return;
     item.status = "โทรแล้ว";
     item.caller = salesUser;
     item.updatedAt = formatNowThai();
@@ -1592,6 +1612,23 @@
 
     if (!item.note) {
       openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (เลือกผลลัพธ์และใส่หมายเหตุ)");
+    }
+  }
+
+  function onLineCallClick(row) {
+    const item = customers.find(c => c.row === row);
+    if (!item) return;
+    item.status = "โทรแล้ว";
+    item.caller = salesUser;
+    item.updatedAt = formatNowThai();
+    saveCustomersToLocalCache(customers);
+    renderUI();
+    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
+
+    window.open(LINE_APP_URL, "_blank", "noopener,noreferrer");
+
+    if (!item.note) {
+      openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทรผ่าน LINE");
     }
   }
 
