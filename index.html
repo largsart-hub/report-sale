@@ -705,7 +705,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
   const LOCAL_CACHE_KEY = "sales_customers_cache_v2";
   const TOPBAR_COLLAPSED_KEY = "sales_topbar_collapsed_v1";
-  const LINE_APP_URL = "https://line.me/R/";
+  const LINE_APP_URL = "line://";
 
   let customers = [];
   let currentFiltered = [];
@@ -1625,10 +1625,12 @@
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
 
-    window.open(LINE_APP_URL, "_blank", "noopener,noreferrer");
+    window.location.href = LINE_APP_URL;
 
     if (!item.note) {
-      openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทรผ่าน LINE");
+      setTimeout(() => {
+        openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทรผ่าน LINE");
+      }, 400);
     }
   }
 
