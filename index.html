@@ -193,6 +193,16 @@
       color: #fff; font-size: 14px; padding: 10px 12px;
       box-shadow: 0 2px 8px rgba(6, 199, 85, 0.22);
     }
+    .btn-ext-call {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+    .btn-ext-call:hover {
+      background: #dbeafe;
+    }
     .btn-outline { background: var(--surface); border: 1px solid var(--border); color: #44403c; }
     .btn-skip { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
     .btn-sm { padding: 8px 12px; font-size: 14px; }
@@ -421,7 +431,7 @@
       border-radius: 9px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* แถบฟีดรันทีละเคส (คล้ายข้อความแจ้งเตือน/SMS บนจอใหญ่) */
+    /* แถบฟีดรันทีละเคส */
     .bs-ticker-box {
       flex-shrink: 0;
       margin-top: 8px;
@@ -507,7 +517,7 @@
     }
     .bs-ticker-btn:hover { background: rgba(185, 28, 28, 0.85); }
 
-    /* แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง และโทรกี่ครั้ง (อัปเดตอัตโนมัติตามข้อมูลจริง) */
+    /* แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง และโทรกี่ครั้ง */
     .bs-caller-bar {
       flex-shrink: 0;
       margin-top: 7px;
@@ -1624,7 +1634,7 @@
         phoneBtns = `<div style="font-size:13px; color:var(--red); padding:6px 0;">ไม่มีเบอร์โทรศัพท์</div>`;
       }
       phoneBtns += `<button type="button" class="btn btn-line" onclick="onLineCallClick(${c.row})">💬 โทร Line</button>`;
-      phoneBtns += `<button type="button" class="btn btn-outline btn-sm" onclick="onExternalCallClick(${c.row})">📲 โทรจากที่อื่น</button>`;
+      phoneBtns += `<button type="button" class="btn btn-ext-call" onclick="onExternalCallClick(${c.row})">📲 โทรจากที่อื่น</button>`;
 
       const showUpdated = (normStatus !== "WAIT" || c.updatedAt) && c.updatedAt;
 
@@ -2050,14 +2060,14 @@
   }
 
   function onCallClick(row) {
-    const item = customers.find(c => c.row === row);
+    const item = customers.find(c => Number(c.row) === Number(row));
     if (!item) return;
     item.status = "โทรแล้ว";
     item.caller = salesUser;
     item.updatedAt = formatNowThai();
     saveCustomersToLocalCache(customers);
     renderUI();
-    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
+    sendUpdateToSheet(item.row, "โทรแล้ว", item.note, item.qty);
 
     if (!item.note) {
       openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทร (เลือกผลลัพธ์และใส่หมายเหตุ)");
@@ -2065,27 +2075,14 @@
   }
 
   function onLineCallClick(row) {
-    const item = customers.find(c => c.row === row);
+    const item = customers.find(c => Number(c.row) === Number(row));
     if (!item) return;
     item.status = "โทรแล้ว";
     item.caller = salesUser;
     item.updatedAt = formatNowThai();
     saveCustomersToLocalCache(customers);
     renderUI();
-    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
-
-    function onExternalCallClick(row) {
-    const item = customers.find(c => c.row === row);
-    if (!item) return;
-    item.status = "โทรแล้ว";
-    item.caller = salesUser;
-    item.updatedAt = formatNowThai();
-    saveCustomersToLocalCache(customers);
-    renderUI();
-    sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
-
-    openNoteModal(item, "โทรแล้ว", true, "บันทึกผล (โทรจากเครื่อง/ช่องทางอื่น)");
-  }
+    sendUpdateToSheet(item.row, "โทรแล้ว", item.note, item.qty);
 
     const phones = extractAllPhones(item.phoneRaw, item.contactRaw);
     if (phones.length > 0 && navigator.clipboard) {
@@ -2107,17 +2104,33 @@
     }
   }
 
+  function onExternalCallClick(row) {
+    const item = customers.find(c => Number(c.row) === Number(row));
+    if (!item) return;
+    item.status = "โทรแล้ว";
+    item.caller = salesUser;
+    item.updatedAt = formatNowThai();
+    saveCustomersToLocalCache(customers);
+    renderUI();
+    sendUpdateToSheet(item.row, "โทรแล้ว", item.note, item.qty);
+
+    openNoteModal(item, "โทรแล้ว", true, "บันทึกผล (โทรจากเครื่อง/ช่องทางอื่น)");
+  }
+
   function onSkipClick(row) {
-    const item = customers.find(c => c.row === row);
+    const item = customers.find(c => Number(c.row) === Number(row));
+    if (!item) return;
     openNoteModal(item, "ข้าม", true, "ระบุเหตุผลที่ข้ามรายการนี้");
   }
 
   function onEditNote(row) {
-    const item = customers.find(c => c.row === row);
+    const item = customers.find(c => Number(c.row) === Number(row));
+    if (!item) return;
     openNoteModal(item, item.status || "โทรแล้ว", false, "แก้ไขหมายเหตุ");
   }
 
   function openNoteModal(item, status, mandatory, title) {
+    if (!item) return;
     targetItem = item;
     targetStatus = status;
     forceNote = mandatory;
@@ -2210,7 +2223,7 @@
       });
       const data = await res.json();
       if (data.success && data.updatedAt) {
-        const item = customers.find(c => c.row === Number(row));
+        const item = customers.find(c => Number(c.row) === Number(row));
         if (item) {
           item.updatedAt = data.updatedAt;
           saveCustomersToLocalCache(customers);
