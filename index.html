@@ -705,7 +705,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbw5iv_YlONK1oPRT8d2c6Y7ka2ykovZ74i3WyM_N3SvZsA6q0VrYxdw3kc46_6MTcO8JQ/exec";
   const LOCAL_CACHE_KEY = "sales_customers_cache_v2";
   const TOPBAR_COLLAPSED_KEY = "sales_topbar_collapsed_v1";
-  const LINE_APP_URL = "line://";
+  const LINE_APP_URL = "https://line.me/R/nv/chat";
 
   let customers = [];
   let currentFiltered = [];
@@ -1625,12 +1625,24 @@
     renderUI();
     sendUpdateToSheet(row, "โทรแล้ว", item.note, item.qty);
 
-    window.location.href = LINE_APP_URL;
+    // คัดลอกเบอร์โทรแรกของลูกค้าลงคลิปบอร์ดให้อัตโนมัติ เผื่อกดวางค้นหาใน LINE ได้เลย
+    const phones = extractAllPhones(item.phoneRaw, item.contactRaw);
+    if (phones.length > 0 && navigator.clipboard) {
+      const cleanPhone = phones[0].replace(/[-\s]/g, "");
+      navigator.clipboard.writeText(cleanPhone).catch(() => {});
+    }
+
+    const a = document.createElement("a");
+    a.href = LINE_APP_URL;
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 
     if (!item.note) {
       setTimeout(() => {
         openNoteModal(item, "โทรแล้ว", true, "บันทึกผลการโทรผ่าน LINE");
-      }, 400);
+      }, 500);
     }
   }
 
