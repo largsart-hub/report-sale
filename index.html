@@ -403,7 +403,7 @@
       text-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
     .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 2px; }
-    .bs-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .bs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .bs-select {
       background: #133827; color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 9px; padding: 6px 10px; font-size: 13px; margin-bottom: 0; width: auto;
@@ -882,6 +882,8 @@
           </div>
           <div class="bs-controls">
             <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
+            <button class="btn btn-outline btn-sm" id="btnAutoZone" onclick="toggleAutoZoneCycle()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">🗺️ วนเขต: ปิด (8วิ)</button>
+            <button class="btn btn-outline btn-sm" id="btnNextZone" onclick="stepAutoZoneCycle(1)" style="display:none; background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">⏭ เขตถัดไป</button>
             <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
             <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
               <option value="0.8">ความเร็ว: ช้า</option>
@@ -1040,6 +1042,12 @@
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
 
+  const AUTO_ZONE_INTERVAL_MS = 8000;
+  let autoZoneEnabled = false;
+  let autoZoneTimer = null;
+  let autoZoneList = [];
+  let autoZoneIndex = 0;
+
   let tickerItems = [];
   let tickerIndex = 0;
   let tickerTimer = null;
@@ -1051,6 +1059,103 @@
     PENDING: "[รอตัดสินใจ]",
     REJECT: "[ยังไม่สนใจ]"
   };
+
+  function getAvailableZones() {
+    return [...new Set(customers.map(c => String(c.zone || "").trim()).filter(Boolean))];
+  }
+
+  function updateAutoZoneUi() {
+    const btn = document.getElementById("btnAutoZone");
+    const nextBtn = document.getElementById("btnNextZone");
+    if (!btn) return;
+
+    if (autoZoneEnabled) {
+      const currentZone = autoZoneList[autoZoneIndex] || "";
+      btn.innerText = `⏸ วนเขต: เปิด (8วิ)${currentZone ? ` • ${currentZone}` : ""}`;
+      btn.style.background = "#15803d";
+      btn.style.borderColor = "#86efac";
+      if (nextBtn) nextBtn.style.display = "inline-flex";
+    } else {
+      btn.innerText = "🗺️ วนเขต: ปิด (8วิ)";
+      btn.style.background = "#133827";
+      btn.style.borderColor = "rgba(251,191,36,0.45)";
+      if (nextBtn) nextBtn.style.display = "none";
+    }
+  }
+
+  function applyCurrentAutoZoneFilter() {
+    if (!autoZoneEnabled || !autoZoneList.length) return;
+    if (autoZoneIndex >= autoZoneList.length) autoZoneIndex = 0;
+
+    const zoneSel = document.getElementById("zoneFilter");
+    const targetZone = autoZoneList[autoZoneIndex];
+    if (zoneSel && [...zoneSel.options].some(o => o.value === targetZone)) {
+      zoneSel.value = targetZone;
+    }
+
+    displayLimit = 50;
+    tickerIndex = 0;
+    renderUI();
+    updateAutoZoneUi();
+  }
+
+  function startAutoZoneTimer() {
+    stopAutoZoneTimer();
+    if (!autoZoneEnabled || !isBigScreenOpen || autoZoneList.length <= 1) return;
+
+    autoZoneTimer = setInterval(() => {
+      if (!autoZoneEnabled || !isBigScreenOpen) return;
+      autoZoneList = getAvailableZones();
+      if (!autoZoneList.length) {
+        stopAutoZoneCycle();
+        return;
+      }
+      autoZoneIndex = (autoZoneIndex + 1) % autoZoneList.length;
+      applyCurrentAutoZoneFilter();
+    }, AUTO_ZONE_INTERVAL_MS);
+  }
+
+  function stopAutoZoneTimer() {
+    clearInterval(autoZoneTimer);
+    autoZoneTimer = null;
+  }
+
+  function toggleAutoZoneCycle() {
+    if (autoZoneEnabled) {
+      stopAutoZoneCycle();
+      return;
+    }
+
+    autoZoneList = getAvailableZones();
+    if (!autoZoneList.length) {
+      alert("ไม่พบข้อมูลเขตการขายสำหรับวนพรีวิว");
+      return;
+    }
+
+    const zoneSel = document.getElementById("zoneFilter");
+    const currentSelZone = zoneSel ? zoneSel.value : "ALL";
+    const foundIdx = autoZoneList.indexOf(currentSelZone);
+    autoZoneIndex = foundIdx >= 0 ? foundIdx : 0;
+
+    autoZoneEnabled = true;
+    applyCurrentAutoZoneFilter();
+    startAutoZoneTimer();
+  }
+
+  function stepAutoZoneCycle(delta = 1) {
+    if (!autoZoneEnabled) return;
+    autoZoneList = getAvailableZones();
+    if (!autoZoneList.length) return;
+    autoZoneIndex = (autoZoneIndex + delta + autoZoneList.length) % autoZoneList.length;
+    applyCurrentAutoZoneFilter();
+    startAutoZoneTimer();
+  }
+
+  function stopAutoZoneCycle() {
+    autoZoneEnabled = false;
+    stopAutoZoneTimer();
+    updateAutoZoneUi();
+  }
 
   function updateSearchClearButton() {
     const inp = document.getElementById("searchInp");
@@ -1400,7 +1505,7 @@
   }
 
   function buildFilterDropdowns() {
-    const zones = [...new Set(customers.map(c => c.zone).filter(Boolean))];
+    const zones = getAvailableZones();
     const zoneSel = document.getElementById("zoneFilter");
     let zoneHtml = `<option value="ALL">ทุกเขตการขาย (${customers.length.toLocaleString()})</option>`;
     zones.forEach(z => {
@@ -1741,6 +1846,7 @@
     scrollAccumulator = 0;
     tickerPlaying = true;
     updateTickerPlayBtn();
+    updateAutoZoneUi();
     const overlay = document.getElementById("bigScreenOverlay");
     const tableBox = document.getElementById("bsTableBox");
     overlay.style.display = "flex";
@@ -1755,6 +1861,7 @@
     isBigScreenOpen = false;
     stopBigScreenAutoRefresh();
     stopAutoScroll();
+    stopAutoZoneCycle();
     stopTickerLoop();
     document.getElementById("bigScreenOverlay").style.display = "none";
   }
@@ -1885,8 +1992,11 @@
     const refreshInfo = lastBigScreenRefreshTime
       ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
       : " | ออโต้รีเฟรชทุก 10 นาที";
+    const zoneCycleInfo = autoZoneEnabled
+      ? ` | 🗺️ วนเขตออโต้ทุก 8 วิ (${autoZoneIndex + 1}/${autoZoneList.length})`
+      : "";
     document.getElementById("bsTitle").innerText = `🎄 สรุปผลการโทร: ${zoneText} • ${typeText}`;
-    document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ${refreshInfo}`;
+    document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ${refreshInfo}${zoneCycleInfo}`;
 
     document.getElementById("bsNumDone").innerText = done.toLocaleString();
     document.getElementById("bsNumWait").innerText = wait.toLocaleString();
