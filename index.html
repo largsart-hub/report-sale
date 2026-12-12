@@ -255,13 +255,13 @@
     .stat-box.active-reject { border: 2px solid #b91c1c; background: #fef2f2; }
 
     .stat-label { font-size: 13px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 22px; font-weight: 800; margin: 2px 0; }
-    .stat-pct { font-size: 12px; font-weight: 700; }
+    .stat-val { font-size: 25px; font-weight: 800; margin: 2px 0; }
+    .stat-pct { font-size: 13px; font-weight: 700; }
     .stat-sub-badge {
-      display: inline-block; margin-top: 3px; padding: 2px 10px; border-radius: 12px;
+      display: inline-block; margin-top: 3px; padding: 2px 11px; border-radius: 12px;
       background: linear-gradient(135deg, #dcfce7 0%, #fef3c7 100%);
       border: 1px solid #86efac;
-      color: #14532d; font-size: 12px; font-weight: 800;
+      color: #14532d; font-size: 13px; font-weight: 800;
     }
     .stat-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
@@ -361,7 +361,7 @@
         radial-gradient(circle at 10% 0%, rgba(220, 38, 38, 0.22) 0%, transparent 38%),
         radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.18) 0%, transparent 38%),
         linear-gradient(160deg, #0b291c 0%, #081c14 55%, #160c10 100%);
-      padding: 14px 22px 16px;
+      padding: 12px 22px 14px;
       display: flex; flex-direction: column;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(251, 191, 36, 0.35);
       border: 2px solid #d97706;
@@ -389,13 +389,13 @@
       flex-shrink: 0;
       background: rgba(8, 28, 20, 0.72);
       backdrop-filter: blur(6px);
-      padding: 9px 14px 7px;
+      padding: 8px 14px 6px;
       border-radius: 16px;
       border: 1px solid rgba(251, 191, 36, 0.28);
     }
     .bs-header {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      flex-wrap: wrap; padding-bottom: 7px; margin-bottom: 7px;
+      flex-wrap: wrap; padding-bottom: 6px; margin-bottom: 6px;
       border-bottom: 1px solid rgba(251, 191, 36, 0.25);
     }
     .bs-title {
@@ -410,36 +410,52 @@
     }
 
     .bs-stats-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 7px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px;
     }
     .bs-stat-card {
       background: linear-gradient(145deg, rgba(16, 48, 34, 0.92) 0%, rgba(11, 32, 23, 0.95) 100%);
       border: 1px solid rgba(251, 191, 36, 0.32);
       border-radius: 13px;
-      padding: 7px 14px; display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 16px; display: flex; justify-content: space-between; align-items: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
     .bs-stat-card.bs-card-sold {
       background: linear-gradient(145deg, rgba(127, 29, 29, 0.55) 0%, rgba(16, 48, 34, 0.95) 100%);
       border-color: rgba(252, 211, 77, 0.6);
     }
-    .bs-stat-name { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; color: #fef3c7; }
-    .bs-stat-num { font-size: clamp(20px, 2vw, 28px); font-weight: 800; line-height: 1.05; }
-    .bs-stat-sub { font-size: clamp(11px, 1vw, 14px); font-weight: 800; color: #fde047; margin-top: 2px; }
+    .bs-stat-name { font-size: clamp(14px, 1.15vw, 16px); font-weight: 700; color: #fef3c7; }
+    .bs-stat-num {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
+    }
+    .bs-stat-sub {
+      font-size: clamp(16px, 1.65vw, 24px);
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 3px;
+      line-height: 1.15;
+    }
     .bs-stat-pct {
-      font-size: clamp(13px, 1.2vw, 16px); font-weight: 800; padding: 2px 9px;
-      border-radius: 9px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
+      font-size: clamp(18px, 1.8vw, 26px);
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255,255,255,0.12);
     }
 
     /* แถบฟีดรันทีละเคส */
     .bs-ticker-box {
       flex-shrink: 0;
-      margin-top: 8px;
+      margin-top: 7px;
       background: linear-gradient(90deg, rgba(127, 29, 29, 0.48) 0%, rgba(16, 52, 36, 0.92) 55%, rgba(16, 52, 36, 0.92) 100%);
       border: 1px solid rgba(251, 191, 36, 0.5);
       border-left: 5px solid #fbbf24;
       border-radius: 14px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -520,7 +536,7 @@
     /* แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง และโทรกี่ครั้ง */
     .bs-caller-bar {
       flex-shrink: 0;
-      margin-top: 7px;
+      margin-top: 6px;
       background: rgba(10, 34, 24, 0.88);
       border: 1px solid rgba(251, 191, 36, 0.3);
       border-radius: 12px;
@@ -568,7 +584,7 @@
       flex: 1; min-height: 0;
       background: rgba(9, 29, 20, 0.85);
       border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 16px;
-      padding: 0 18px 12px; margin-top: 8px; overflow-y: auto;
+      padding: 0 18px 12px; margin-top: 7px; overflow-y: auto;
     }
     .bs-table-title {
       font-size: clamp(14px, 1.2vw, 16px); font-weight: 800; padding: 10px 0 8px; color: #fde68a;
@@ -638,16 +654,20 @@
         grid-column: span 2;
       }
       .bs-stat-card {
-        padding: 8px 12px;
+        padding: 10px 12px;
       }
       .bs-stat-name {
         font-size: 13px;
       }
       .bs-stat-num {
-        font-size: 22px;
+        font-size: 28px;
+      }
+      .bs-stat-sub {
+        font-size: 16px;
       }
       .bs-stat-pct {
-        font-size: 13px;
+        font-size: 16px;
+        padding: 3px 9px;
       }
 
       /* แถบฟีดเคสเด่นบนมือถือ: อ่านหมายเหตุเต็มข้อความไม่โดนตัด */
