@@ -400,16 +400,16 @@
     }
     .bs-header-main {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; width: 100%;
+      gap: 14px; flex-wrap: wrap; width: 100%;
     }
     .bs-header-left {
       display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 240px;
     }
     .bs-title {
-      font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #fef3c7; line-height: 1.2;
+      font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #fef3c7; line-height: 1.25;
       text-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
-    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 1px; }
+    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 1px; line-height: 1.35; }
     .bs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
     .bs-select {
       background: #133827; color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.45);
@@ -422,33 +422,33 @@
       background: linear-gradient(135deg, rgba(153, 27, 27, 0.72) 0%, rgba(20, 83, 45, 0.92) 100%);
       border: 1.5px solid rgba(253, 224, 71, 0.75);
       border-radius: 14px;
-      padding: 6px 18px;
+      padding: 10px 18px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       justify-content: center;
+      gap: 4px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 0 14px rgba(253, 224, 71, 0.14);
     }
     .bs-hero-total-label {
-      font-size: clamp(12px, 1vw, 14px);
+      font-size: clamp(12px, 0.95vw, 14px);
       font-weight: 700;
       color: #fde68a;
-      line-height: 1.15;
+      line-height: 1.35;
     }
     .bs-hero-total-val {
-      font-size: clamp(28px, 3vw, 44px);
+      font-size: clamp(24px, 2.3vw, 34px);
       font-weight: 800;
       color: #fde047;
-      line-height: 1.05;
-      letter-spacing: -0.5px;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }
     .bs-hero-total-sub {
-      font-size: clamp(12px, 1vw, 14px);
+      font-size: clamp(12px, 0.95vw, 13px);
       font-weight: 700;
       color: #86efac;
-      line-height: 1.15;
-      margin-top: 2px;
+      line-height: 1.35;
     }
 
     .bs-stats-grid {
@@ -465,12 +465,12 @@
       background: linear-gradient(145deg, rgba(127, 29, 29, 0.55) 0%, rgba(16, 48, 34, 0.95) 100%);
       border-color: rgba(252, 211, 77, 0.6);
     }
-    .bs-stat-name { font-size: clamp(14px, 1.15vw, 16px); font-weight: 700; color: #fef3c7; }
+    .bs-stat-name { font-size: clamp(14px, 1.15vw, 16px); font-weight: 700; color: #fef3c7; line-height: 1.35; }
     .bs-stat-num {
-      font-size: clamp(28px, 3vw, 44px);
+      font-size: clamp(26px, 2.7vw, 40px);
       font-weight: 800;
-      line-height: 1.02;
-      letter-spacing: -0.5px;
+      line-height: 1.15;
+      letter-spacing: -0.4px;
       margin-top: 2px;
     }
     .bs-stat-pct {
@@ -665,10 +665,10 @@
         width: 100%;
         align-items: center;
         text-align: center;
-        padding: 8px 14px;
+        padding: 10px 14px;
       }
       .bs-hero-total-val {
-        font-size: 30px;
+        font-size: 28px;
       }
       .bs-title {
         font-size: 18px;
@@ -704,7 +704,7 @@
         font-size: 13px;
       }
       .bs-stat-num {
-        font-size: 28px;
+        font-size: 26px;
       }
       .bs-stat-pct {
         font-size: 16px;
