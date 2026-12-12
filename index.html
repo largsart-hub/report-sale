@@ -882,7 +882,7 @@
           </div>
           <div class="bs-controls">
             <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
-            <button class="btn btn-outline btn-sm" id="btnAutoZone" onclick="toggleAutoZoneCycle()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">🗺️ วนเขต: ปิด (8วิ)</button>
+            <button class="btn btn-outline btn-sm" id="btnAutoZone" onclick="toggleAutoZoneCycle()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">🗺️ วนเขต: ปิด (10วิ)</button>
             <button class="btn btn-outline btn-sm" id="btnNextZone" onclick="stepAutoZoneCycle(1)" style="display:none; background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">⏭ เขตถัดไป</button>
             <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
             <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
@@ -1042,7 +1042,7 @@
   let lastBigScreenRefreshTime = "";
   let snowInitialized = false;
 
-  const AUTO_ZONE_INTERVAL_MS = 8000;
+  const AUTO_ZONE_INTERVAL_MS = 10000;
   let autoZoneEnabled = false;
   let autoZoneTimer = null;
   let autoZoneList = [];
@@ -1071,12 +1071,12 @@
 
     if (autoZoneEnabled) {
       const currentZone = autoZoneList[autoZoneIndex] || "";
-      btn.innerText = `⏸ วนเขต: เปิด (8วิ)${currentZone ? ` • ${currentZone}` : ""}`;
+      btn.innerText = `⏸ วนเขต: เปิด (10วิ)${currentZone ? ` • ${currentZone}` : ""}`;
       btn.style.background = "#15803d";
       btn.style.borderColor = "#86efac";
       if (nextBtn) nextBtn.style.display = "inline-flex";
     } else {
-      btn.innerText = "🗺️ วนเขต: ปิด (8วิ)";
+      btn.innerText = "🗺️ วนเขต: ปิด (10วิ)";
       btn.style.background = "#133827";
       btn.style.borderColor = "rgba(251,191,36,0.45)";
       if (nextBtn) nextBtn.style.display = "none";
@@ -1094,7 +1094,6 @@
     }
 
     displayLimit = 50;
-    tickerIndex = 0;
     renderUI();
     updateAutoZoneUi();
   }
@@ -1626,6 +1625,12 @@
       return okZone && okType;
     });
 
+    const bottomScope = customers.filter(c => {
+      const okZone = autoZoneEnabled ? true : (zoneVal === "ALL" || c.zone === zoneVal);
+      const okType = typeVal === "ALL" || c.custType === typeVal;
+      return okZone && okType;
+    });
+
     const total = groupScope.length;
     const done = groupScope.filter(c => normalizeStatus(c) === "โทรแล้ว").length;
     const skip = groupScope.filter(c => normalizeStatus(c) === "ข้าม").length;
@@ -1804,7 +1809,7 @@
     });
 
     if (isBigScreenOpen) {
-      renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject);
+      renderBigScreenContent(bottomScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject);
     }
   }
 
@@ -1986,14 +1991,14 @@
     }).join("");
   }
 
-  function renderBigScreenContent(groupScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
-    renderCallerSummary(groupScope);
+  function renderBigScreenContent(bottomScope, zoneText, typeText, total, done, wait, skip, sold, totalSoldQty, pending, reject, pDone, pWait, pSkip, pSold, pPending, pReject) {
+    renderCallerSummary(bottomScope);
 
     const refreshInfo = lastBigScreenRefreshTime
       ? ` | ออโต้รีเฟรชทุก 10 นาที (อัปเดตล่าสุด ${lastBigScreenRefreshTime})`
       : " | ออโต้รีเฟรชทุก 10 นาที";
     const zoneCycleInfo = autoZoneEnabled
-      ? ` | 🗺️ วนเขตออโต้ทุก 8 วิ (${autoZoneIndex + 1}/${autoZoneList.length})`
+      ? ` | 🗺️ วนเขตออโต้ทุก 10 วิ (${autoZoneIndex + 1}/${autoZoneList.length})`
       : "";
     document.getElementById("bsTitle").innerText = `🎄 สรุปผลการโทร: ${zoneText} • ${typeText}`;
     document.getElementById("bsSub").innerText = `ผู้ดูแล/ผู้โทร: ${salesUser} | กลุ่มเป้าหมายทั้งหมด ${total.toLocaleString()} รายการ${refreshInfo}${zoneCycleInfo}`;
@@ -2013,7 +2018,7 @@
     document.getElementById("bsPctPending").innerText = pPending;
     document.getElementById("bsPctReject").innerText = pReject;
 
-    const notedItems = groupScope
+    const notedItems = bottomScope
       .filter(c => normalizeStatus(c) !== "WAIT" || c.note || Number(c.qty) > 0 || c.updatedAt)
       .sort((a, b) => {
         const tDiff = parseThaiDateTimeToMs(b.updatedAt) - parseThaiDateTimeToMs(a.updatedAt);
