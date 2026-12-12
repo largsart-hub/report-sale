@@ -398,15 +398,57 @@
       flex-wrap: wrap; padding-bottom: 6px; margin-bottom: 6px;
       border-bottom: 1px solid rgba(251, 191, 36, 0.25);
     }
+    .bs-header-main {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; width: 100%;
+    }
+    .bs-header-left {
+      display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 240px;
+    }
     .bs-title {
       font-size: clamp(18px, 1.8vw, 24px); font-weight: 800; color: #fef3c7; line-height: 1.2;
       text-shadow: 0 2px 10px rgba(0,0,0,0.4);
     }
-    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 2px; }
-    .bs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .bs-sub { font-size: clamp(12px, 1.05vw, 14px); color: #fcd34d; margin-top: 1px; }
+    .bs-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
     .bs-select {
       background: #133827; color: #fef3c7; border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 9px; padding: 6px 10px; font-size: 13px; margin-bottom: 0; width: auto;
+    }
+
+    /* กล่องยอดขายรวมขนาดใหญ่ในพื้นที่ว่างขวาบน */
+    .bs-hero-total-box {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.72) 0%, rgba(20, 83, 45, 0.92) 100%);
+      border: 1.5px solid rgba(253, 224, 71, 0.75);
+      border-radius: 14px;
+      padding: 6px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 0 14px rgba(253, 224, 71, 0.14);
+    }
+    .bs-hero-total-label {
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.15;
+    }
+    .bs-hero-total-val {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 800;
+      color: #fde047;
+      line-height: 1.05;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .bs-hero-total-sub {
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 700;
+      color: #86efac;
+      line-height: 1.15;
+      margin-top: 2px;
     }
 
     .bs-stats-grid {
@@ -430,13 +472,6 @@
       line-height: 1.02;
       letter-spacing: -0.5px;
       margin-top: 2px;
-    }
-    .bs-stat-sub {
-      font-size: clamp(16px, 1.65vw, 24px);
-      font-weight: 800;
-      color: #fde047;
-      margin-top: 3px;
-      line-height: 1.15;
     }
     .bs-stat-pct {
       font-size: clamp(18px, 1.8vw, 26px);
@@ -626,6 +661,15 @@
         align-items: stretch;
         gap: 8px;
       }
+      .bs-hero-total-box {
+        width: 100%;
+        align-items: center;
+        text-align: center;
+        padding: 8px 14px;
+      }
+      .bs-hero-total-val {
+        font-size: 30px;
+      }
       .bs-title {
         font-size: 18px;
       }
@@ -661,9 +705,6 @@
       }
       .bs-stat-num {
         font-size: 28px;
-      }
-      .bs-stat-sub {
-        font-size: 16px;
       }
       .bs-stat-pct {
         font-size: 16px;
@@ -896,21 +937,31 @@
 
       <div class="bs-sticky-top">
         <div class="bs-header">
-          <div>
-            <div class="bs-title" id="bsTitle">🎄 สรุปผลการโทรเสนอขายสินค้า</div>
-            <div class="bs-sub" id="bsSub">กำลังโหลดข้อมูล...</div>
-          </div>
-          <div class="bs-controls">
-            <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
-            <button class="btn btn-outline btn-sm" id="btnAutoZone" onclick="toggleAutoZoneCycle()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">🗺️ วนเขต: ปิด (10วิ)</button>
-            <button class="btn btn-outline btn-sm" id="btnNextZone" onclick="stepAutoZoneCycle(1)" style="display:none; background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">⏭ เขตถัดไป</button>
-            <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
-            <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
-              <option value="0.8">ความเร็ว: ช้า</option>
-              <option value="1.6" selected>ความเร็ว: ปกติ</option>
-              <option value="3.5">ความเร็ว: เร็ว</option>
-            </select>
-            <button class="btn btn-primary btn-sm" onclick="closeBigScreen()">✕ ปิดจอใหญ่</button>
+          <div class="bs-header-main">
+            <div class="bs-header-left">
+              <div>
+                <div class="bs-title" id="bsTitle">🎄 สรุปผลการโทรเสนอขายสินค้า</div>
+                <div class="bs-sub" id="bsSub">กำลังโหลดข้อมูล...</div>
+              </div>
+              <div class="bs-controls">
+                <button class="btn btn-outline btn-sm" onclick="fetchData(false, true)" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">↻ อัปเดตข้อมูล</button>
+                <button class="btn btn-outline btn-sm" id="btnAutoZone" onclick="toggleAutoZoneCycle()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">🗺️ วนเขต: ปิด (10วิ)</button>
+                <button class="btn btn-outline btn-sm" id="btnNextZone" onclick="stepAutoZoneCycle(1)" style="display:none; background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">⏭ เขตถัดไป</button>
+                <button class="btn btn-outline btn-sm" id="btnAutoScroll" onclick="toggleAutoScroll()" style="background:#133827; color:#fef3c7; border-color:rgba(251,191,36,0.45);">▶ เลื่อนอัตโนมัติ: ปิด</button>
+                <select id="scrollSpeedSel" class="bs-select" onchange="updateScrollSpeed()">
+                  <option value="0.8">ความเร็ว: ช้า</option>
+                  <option value="1.6" selected>ความเร็ว: ปกติ</option>
+                  <option value="3.5">ความเร็ว: เร็ว</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="closeBigScreen()">✕ ปิดจอใหญ่</button>
+              </div>
+            </div>
+
+            <div class="bs-hero-total-box" id="bsHeroTotalBox">
+              <div class="bs-hero-total-label">🎁 ยอดขายรวมทั้งหมด</div>
+              <div class="bs-hero-total-val" id="bsQtySold">⭐ รวม 0 ชิ้น</div>
+              <div class="bs-hero-total-sub" id="bsHeroSoldCount">ปิดการขาย 0 ราย</div>
+            </div>
           </div>
         </div>
 
@@ -943,7 +994,6 @@
             <div>
               <div class="bs-stat-name">🎁 ขายได้</div>
               <div class="bs-stat-num" style="color:#4ade80;" id="bsNumSold">0</div>
-              <div class="bs-stat-sub" id="bsQtySold">⭐ รวม 0 ชิ้น</div>
             </div>
             <div class="bs-stat-pct" style="color:#fde047;" id="bsPctSold">0%</div>
           </div>
@@ -2032,6 +2082,7 @@
 
     document.getElementById("bsNumSold").innerText = `${sold.toLocaleString()} ราย`;
     document.getElementById("bsQtySold").innerText = `⭐ รวม ${totalSoldQty.toLocaleString()} ชิ้น`;
+    document.getElementById("bsHeroSoldCount").innerText = `ปิดการขาย ${sold.toLocaleString()} ราย (${pSold})`;
     document.getElementById("bsNumPending").innerText = pending.toLocaleString();
     document.getElementById("bsNumReject").innerText = reject.toLocaleString();
     document.getElementById("bsPctSold").innerText = pSold;
