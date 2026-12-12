@@ -796,26 +796,34 @@
       }
     }
 
-    /* Print Layout: สรุปกระชับ อ่านง่าย ประหยัดกระดาษ */
+    /* Print Layout: หัวข้อภาค/เขตการขาย + หัวคอลัมน์ซ้ำทุกหน้าแบบไม่ลอยทับแถว */
     @media print {
-      .no-print, .bigscreen-overlay, .customer-grid, #loadMoreWrap { display: none !important; }
+      @page {
+        margin: 10mm 10mm 10mm 10mm;
+      }
+      .no-print, .bigscreen-overlay, .customer-grid, #loadMoreWrap, .print-summary-title { display: none !important; }
       body { background: #fff !important; background-image: none !important; padding-bottom: 0; color: #111827; font-size: 13px; }
-      .container { max-width: 100%; padding: 6px 10px; }
+      .container { max-width: 100%; padding: 0 6px; }
+
       .report-banner {
         background: #f9fafb !important;
         border: 1px solid #d1d5db !important;
         color: #111827 !important;
-        padding: 8px 12px;
-        margin-bottom: 10px;
+        padding: 7px 12px;
+        margin-bottom: 8px;
         font-size: 14px;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
       .stats-row {
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
         margin-bottom: 8px;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
       .stat-box {
-        padding: 8px 6px;
+        padding: 7px 6px;
         border-radius: 8px;
         border: 1px solid #d1d5db !important;
         background: #fff !important;
@@ -829,20 +837,35 @@
 
       .print-summary-section {
         display: block;
-        margin-top: 12px;
-      }
-      .print-summary-title {
-        font-size: 14px;
-        font-weight: 800;
-        color: #111827;
-        margin-bottom: 6px;
-        padding-bottom: 4px;
-        border-bottom: 1.5px solid #374151;
+        margin-top: 10px;
       }
       .print-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 12px;
+      }
+      .print-table thead {
+        display: table-header-group;
+      }
+      .print-page-banner-cell {
+        background: #eef2ff !important;
+        color: #111827 !important;
+        font-weight: 800;
+        font-size: 13px;
+        border: 1px solid #9ca3af !important;
+        padding: 6px 8px !important;
+      }
+      .print-page-banner-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .print-page-time {
+        font-size: 11px;
+        font-weight: 600;
+        color: #374151;
+        white-space: nowrap;
       }
       .print-table th, .print-table td {
         border: 1px solid #d1d5db;
@@ -850,12 +873,15 @@
         text-align: left;
         vertical-align: top;
       }
-      .print-table th {
+      .print-table thead tr.print-col-head th {
         background: #f3f4f6 !important;
         color: #111827;
         font-weight: 700;
       }
-      .print-table tr { break-inside: avoid; }
+      .print-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -890,7 +916,7 @@
         <span class="mini-summary" id="miniTopSummary">🎄 -</span>
         <button class="btn btn-outline btn-sm collapsible-btn" onclick="fetchData(false, true)">↻ รีเฟรช</button>
         <button class="btn btn-outline btn-sm collapsible-btn" onclick="openBigScreen()">🎄 จอใหญ่</button>
-        <button class="btn btn-primary btn-sm collapsible-btn" onclick="window.print()">🖨️ ปริ๊นสรุป</button>
+        <button class="btn btn-primary btn-sm collapsible-btn" onclick="prepareAndPrint()">🖨️ ปริ๊นสรุป</button>
         <button class="btn btn-logout btn-sm collapsible-btn" onclick="doLogout()">ออก</button>
         <button class="btn btn-collapse btn-sm" id="btnToggleTopbar" onclick="toggleTopbarCollapse()">▾ ย่อแถบ</button>
       </div>
@@ -980,10 +1006,18 @@
 
       <!-- ส่วนตารางสรุปสำหรับโหมดปริ๊น -->
       <div class="print-summary-section" id="printSummarySection">
-        <div class="print-summary-title" id="printSummaryTitle">รายการที่มีการบันทึกผล / หมายเหตุ</div>
+        <div class="print-summary-title" id="printSummaryTitle">รายชื่อลูกค้าทั้งหมด</div>
         <table class="print-table">
           <thead>
             <tr>
+              <th colspan="4" class="print-page-banner-cell">
+                <div class="print-page-banner-inner">
+                  <span id="printRunningGroup">รายชื่อลูกค้า</span>
+                  <span class="print-page-time" id="printRunningTime"></span>
+                </div>
+              </th>
+            </tr>
+            <tr class="print-col-head">
               <th style="width:28%;">ลูกค้า</th>
               <th style="width:17%;">สถานะ / จำนวน</th>
               <th style="width:13%;">ผู้โทร</th>
@@ -1752,28 +1786,41 @@
     saveCurrentViewState();
   }
 
-  function renderPrintSummary(list) {
+  function prepareAndPrint() {
+    const runningTimeEl = document.getElementById("printRunningTime");
+    if (runningTimeEl) {
+      runningTimeEl.innerText = `พิมพ์เมื่อ: ${formatNowThai()}`;
+    }
+    window.print();
+  }
+
+  function renderPrintSummary(list, zoneText = "ทุกเขตการขาย", typeText = "ทุกประเภทลูกค้า") {
     const tbody = document.getElementById("printTableBody");
     const titleEl = document.getElementById("printSummaryTitle");
+    const runningGroupEl = document.getElementById("printRunningGroup");
+    const runningTimeEl = document.getElementById("printRunningTime");
     if (!tbody || !titleEl) return;
 
-    const activeRows = list.filter(c =>
-      normalizeStatus(c) !== "WAIT" || String(c.note || "").trim() !== "" || Number(c.qty) > 0
-    );
+    const headerLabel = `รายชื่อลูกค้า: ${zoneText} • ${typeText} (${list.length.toLocaleString()} รายการ)`;
+    titleEl.innerText = headerLabel;
+    if (runningGroupEl) {
+      runningGroupEl.innerText = headerLabel;
+    }
+    if (runningTimeEl && !runningTimeEl.innerText) {
+      runningTimeEl.innerText = `พิมพ์เมื่อ: ${formatNowThai()}`;
+    }
 
-    titleEl.innerText = `สรุปรายการที่มีการบันทึกผล (${activeRows.length.toLocaleString()} รายการ)`;
-
-    if (!activeRows.length) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:12px;">ยังไม่มีรายการที่บันทึกผลหรือหมายเหตุ</td></tr>`;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:12px;">ไม่พบรายชื่อลูกค้าในกลุ่มที่เลือก</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = activeRows.map(c => {
+    tbody.innerHTML = list.map(c => {
       const normStatus = normalizeStatus(c);
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
 
-      let statusText = normStatus;
+      let statusText = "ยังไม่โทร";
       if (outcome === "SOLD") statusText = `ขายได้ (${soldQty} ชิ้น)`;
       else if (outcome === "PENDING") statusText = "รอตัดสินใจ";
       else if (outcome === "REJECT") statusText = "ยังไม่สนใจ";
@@ -1800,7 +1847,7 @@
     const zoneText = zoneVal === "ALL" ? "ทุกเขตการขาย" : zoneVal;
     const typeText = typeVal === "ALL" ? "ทุกประเภทลูกค้า" : typeVal;
     document.getElementById("reportHeader").innerText =
-      `🎄 สรุปผลการโทร: ${zoneText} • ${typeText} | ผู้โทร: ${salesUser}`;
+      `🎄 สรุปผลการโทร: ${zoneText} • ${typeText}`;
 
     const groupScope = customers.filter(c => {
       const okZone = zoneVal === "ALL" || c.zone === zoneVal;
@@ -1885,7 +1932,7 @@
         return pDiff !== 0 ? pDiff : a.row - b.row;
       });
 
-    renderPrintSummary(currentFiltered);
+    renderPrintSummary(currentFiltered, zoneText, typeText);
 
     const sliceToShow = currentFiltered.slice(0, displayLimit);
     const htmlChunks = [];
