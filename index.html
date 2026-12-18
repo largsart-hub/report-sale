@@ -215,7 +215,13 @@
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
       box-shadow: 0 2px 10px rgba(28, 25, 23, 0.03);
     }
-    @media (max-width: 650px) { .control-panel { grid-template-columns: 1fr; } }
+    .control-panel-full {
+      grid-column: span 2;
+    }
+    @media (max-width: 650px) {
+      .control-panel { grid-template-columns: 1fr; }
+      .control-panel-full { grid-column: span 1; }
+    }
     .control-panel select, .control-panel input { margin-bottom: 0; }
 
     /* Report Header Banner */
@@ -264,6 +270,73 @@
       color: #14532d; font-size: 13px; font-weight: 800;
     }
     .stat-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* กล่องสรุปยอดขายรายคนบนหน้าจอ */
+    .person-sales-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #b91c1c;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03);
+    }
+    .person-sales-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .person-sales-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #7f1d1d;
+    }
+    .person-sales-table-wrap {
+      overflow-x: auto;
+    }
+    .person-sales-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .person-sales-table th,
+    .person-sales-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f0e4e0;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .person-sales-table th {
+      background: #fef2f2;
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+    .person-sales-table td.num,
+    .person-sales-table th.num {
+      text-align: right;
+    }
+    .person-sales-table tr.clickable-person {
+      cursor: pointer;
+    }
+    .person-sales-table tr.clickable-person:hover {
+      background: #fffbeb;
+    }
+    .person-sales-table tr.active-person {
+      background: #f0fdf4;
+      font-weight: 700;
+    }
+    .sold-qty-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-weight: 800;
+    }
 
     /* Responsive Grid */
     .customer-grid {
@@ -716,7 +789,6 @@
         padding: 3px 9px;
       }
 
-      /* แถบฟีดเคสเด่นบนมือถือ: อ่านหมายเหตุเต็มข้อความไม่โดนตัด */
       .bs-ticker-box {
         flex-direction: column;
         align-items: stretch;
@@ -751,7 +823,6 @@
         font-size: 12px;
       }
 
-      /* แปลงตารางบนมือถือเป็นการ์ดอ่านง่าย ไม่ต้องเลื่อนซ้าย-ขวา */
       .bs-table-box {
         flex: none;
         overflow: visible;
@@ -796,7 +867,7 @@
       }
     }
 
-    /* Print Layout: หัวข้อภาค/เขตการขาย + หัวคอลัมน์ซ้ำทุกหน้าแบบไม่ลอยทับแถว */
+    /* Print Layout: หัวข้อภาค/เขตการขายซ้ำทุกหน้า + รองรับสรุปภาพรวมและแยกสรุปรายคน */
     @media print {
       @page {
         margin: 10mm 10mm 10mm 10mm;
@@ -835,9 +906,51 @@
       .stat-sub-badge { font-size: 11px; padding: 1px 8px; margin-top: 2px; }
       .stat-hint { display: none !important; }
 
+      .person-sales-panel {
+        border: 1px solid #d1d5db !important;
+        border-left: 4px solid #374151 !important;
+        box-shadow: none !important;
+        padding: 10px 12px;
+        margin-top: 8px;
+        margin-bottom: 10px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .person-sales-table th {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+      }
+      .person-sales-table th,
+      .person-sales-table td {
+        border: 1px solid #d1d5db !important;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+
       .print-summary-section {
         display: block;
         margin-top: 10px;
+      }
+      .print-person-block {
+        margin-bottom: 14px;
+      }
+      .print-person-block.page-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .print-person-mini-kpi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: #f9fafb;
+        border: 1px solid #d1d5db;
+        border-top: none;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #111827;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
       .print-table {
         width: 100%;
@@ -952,6 +1065,17 @@
             <button type="button" class="btn-clear-search" id="btnClearSearch" onclick="clearSearchInput(true)">✕ ล้าง</button>
           </div>
         </div>
+        <div>
+          <label>5. ผู้โทร / เซลล์ (ดูยอดรายคน)</label>
+          <select id="callerFilter" onchange="resetAndRender()"></select>
+        </div>
+        <div>
+          <label>6. รูปแบบการปริ๊นสรุป</label>
+          <select id="printModeSel" onchange="renderUI()">
+            <option value="GROUP">ปริ๊นรวมตามกลุ่มที่เลือก</option>
+            <option value="PER_PERSON">ปริ๊นแยกสรุปรายคน (ขึ้นหน้าใหม่แต่ละคน)</option>
+          </select>
+        </div>
       </div>
 
       <!-- หัวข้อรายงาน -->
@@ -1004,28 +1128,37 @@
         </div>
       </div>
 
+      <!-- สรุปยอดขายและผลการโทรรายคน -->
+      <div class="person-sales-panel" id="personSalesPanel">
+        <div class="person-sales-head">
+          <div class="person-sales-title" id="personSalesTitle">🏆 สรุปยอดขายและผลการโทรรายคน</div>
+          <div style="display:flex; gap:6px; align-items:center;" class="no-print">
+            <button type="button" class="btn btn-outline btn-sm" id="btnClearPersonFilter" style="display:none; padding:4px 10px; font-size:12px;" onclick="selectCallerFilter('ALL')">ดูทุกคน</button>
+            <button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:12px;" onclick="printPerPersonNow()">🖨️ ปริ๊นแยกรายคน</button>
+          </div>
+        </div>
+        <div class="person-sales-table-wrap">
+          <table class="person-sales-table">
+            <thead>
+              <tr>
+                <th>ผู้โทร / เซลล์</th>
+                <th class="num">โทรแล้ว</th>
+                <th class="num">ปิดขาย (ราย)</th>
+                <th class="num">ยอดขาย (ชิ้น)</th>
+                <th class="num">รอตัดสินใจ</th>
+                <th class="num">ยังไม่สนใจ</th>
+                <th class="num">ข้าม</th>
+              </tr>
+            </thead>
+            <tbody id="personSalesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- ส่วนตารางสรุปสำหรับโหมดปริ๊น -->
       <div class="print-summary-section" id="printSummarySection">
         <div class="print-summary-title" id="printSummaryTitle">รายชื่อลูกค้าทั้งหมด</div>
-        <table class="print-table">
-          <thead>
-            <tr>
-              <th colspan="4" class="print-page-banner-cell">
-                <div class="print-page-banner-inner">
-                  <span id="printRunningGroup">รายชื่อลูกค้า</span>
-                  <span class="print-page-time" id="printRunningTime"></span>
-                </div>
-              </th>
-            </tr>
-            <tr class="print-col-head">
-              <th style="width:28%;">ลูกค้า</th>
-              <th style="width:17%;">สถานะ / จำนวน</th>
-              <th style="width:13%;">ผู้โทร</th>
-              <th style="width:42%;">หมายเหตุ</th>
-            </tr>
-          </thead>
-          <tbody id="printTableBody"></tbody>
-        </table>
+        <div id="printDynamicContainer"></div>
       </div>
 
       <!-- รายการลูกค้า -->
@@ -1139,9 +1272,9 @@
         </div>
       </div>
 
-      <!-- แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง โทรกี่ครั้ง -->
+      <!-- แถบสรุปรายบุคคล: ใครโทรแล้วบ้าง โทรกี่ครั้ง และยอดขายรายคน -->
       <div class="bs-caller-bar" id="bsCallerBar">
-        <span class="bs-caller-label">📞 ผู้โทรแล้ว:</span>
+        <span class="bs-caller-label">📞 ยอดขายรายคน:</span>
         <div class="bs-caller-list" id="bsCallerList">
           <span style="color:#94a3b8; font-size:12px;">กำลังคำนวณ...</span>
         </div>
@@ -1240,6 +1373,16 @@
 
   function getAvailableZones() {
     return [...new Set(customers.map(c => String(c.zone || "").trim()).filter(Boolean))];
+  }
+
+  function getAvailableCallers() {
+    const names = customers
+      .map(c => String(c.caller || "").trim())
+      .filter(Boolean);
+    if (salesUser && !names.includes(salesUser)) {
+      names.unshift(salesUser);
+    }
+    return [...new Set(names)];
   }
 
   function updateAutoZoneUi() {
@@ -1541,6 +1684,8 @@
       zone: document.getElementById("zoneFilter").value || "ALL",
       custType: document.getElementById("typeFilter").value || "ALL",
       status: document.getElementById("statusFilter").value || "ALL",
+      caller: document.getElementById("callerFilter").value || "ALL",
+      printMode: document.getElementById("printModeSel").value || "GROUP",
       search: document.getElementById("searchInp").value || "",
       displayLimit: displayLimit,
       scrollY: window.scrollY || 0
@@ -1697,6 +1842,14 @@
       typeHtml += `<option value="${t}">${t}</option>`;
     });
     typeSel.innerHTML = typeHtml;
+
+    const callers = getAvailableCallers();
+    const callerSel = document.getElementById("callerFilter");
+    let callerHtml = `<option value="ALL">ทุกคน (รวมทุกผู้โทร)</option>`;
+    callers.forEach(name => {
+      callerHtml += `<option value="${name}">${name}</option>`;
+    });
+    callerSel.innerHTML = callerHtml;
   }
 
   function applySavedStateAndRender() {
@@ -1707,6 +1860,8 @@
       const zoneSel = document.getElementById("zoneFilter");
       const typeSel = document.getElementById("typeFilter");
       const statusSel = document.getElementById("statusFilter");
+      const callerSel = document.getElementById("callerFilter");
+      const printModeSel = document.getElementById("printModeSel");
       const searchInp = document.getElementById("searchInp");
 
       if (saved.zone && [...zoneSel.options].some(o => o.value === saved.zone)) {
@@ -1717,6 +1872,12 @@
       }
       if (saved.status && [...statusSel.options].some(o => o.value === saved.status)) {
         statusSel.value = saved.status;
+      }
+      if (saved.caller && callerSel && [...callerSel.options].some(o => o.value === saved.caller)) {
+        callerSel.value = saved.caller;
+      }
+      if (saved.printMode && printModeSel && [...printModeSel.options].some(o => o.value === saved.printMode)) {
+        printModeSel.value = saved.printMode;
       }
       searchInp.value = saved.search || "";
       displayLimit = Number(saved.displayLimit) >= 50 ? Number(saved.displayLimit) : 50;
@@ -1734,6 +1895,28 @@
         window.scrollTo({ top: saved.scrollY, behavior: "instant" });
       }, 60);
     }
+  }
+
+  function selectCallerFilter(callerName) {
+    const callerSel = document.getElementById("callerFilter");
+    if (!callerSel) return;
+    if (callerName !== "ALL" && ![...callerSel.options].some(o => o.value === callerName)) {
+      const opt = document.createElement("option");
+      opt.value = callerName;
+      opt.textContent = callerName;
+      callerSel.appendChild(opt);
+    }
+    callerSel.value = callerName;
+    resetAndRender();
+  }
+
+  function printPerPersonNow() {
+    const printModeSel = document.getElementById("printModeSel");
+    if (printModeSel) {
+      printModeSel.value = "PER_PERSON";
+    }
+    renderUI();
+    prepareAndPrint();
   }
 
   function filterByStatCard(targetStatusVal) {
@@ -1794,28 +1977,106 @@
     window.print();
   }
 
-  function renderPrintSummary(list, zoneText = "ทุกเขตการขาย", typeText = "ทุกประเภทลูกค้า") {
-    const tbody = document.getElementById("printTableBody");
-    const titleEl = document.getElementById("printSummaryTitle");
-    const runningGroupEl = document.getElementById("printRunningGroup");
-    const runningTimeEl = document.getElementById("printRunningTime");
+  function computePersonStats(list) {
+    const map = new Map();
+    list.forEach(c => {
+      const normStatus = normalizeStatus(c);
+      const outcome = getOutcomeFromItem(c);
+      const soldQty = getQtyFromItem(c);
+      const hasActivity = normStatus !== "WAIT" || outcome !== "NONE" || soldQty > 0 || String(c.caller || "").trim() !== "";
+      if (!hasActivity) return;
+
+      const name = String(c.caller || "").trim() || "ไม่ระบุผู้โทร";
+      if (!map.has(name)) {
+        map.set(name, {
+          name,
+          calls: 0,
+          soldCount: 0,
+          soldQty: 0,
+          pendingCount: 0,
+          rejectCount: 0,
+          skipCount: 0
+        });
+      }
+      const entry = map.get(name);
+      if (normStatus === "โทรแล้ว") entry.calls += 1;
+      if (normStatus === "ข้าม") entry.skipCount += 1;
+      if (outcome === "SOLD") {
+        entry.soldCount += 1;
+        entry.soldQty += soldQty;
+      } else if (outcome === "PENDING") {
+        entry.pendingCount += 1;
+      } else if (outcome === "REJECT") {
+        entry.rejectCount += 1;
+      }
+    });
+
+    return [...map.values()].sort((a, b) => {
+      if (b.soldQty !== a.soldQty) return b.soldQty - a.soldQty;
+      if (b.soldCount !== a.soldCount) return b.soldCount - a.soldCount;
+      return b.calls - a.calls;
+    });
+  }
+
+  function renderPersonSalesPanel(scopeItems, activeCaller, zoneText, typeText) {
+    const tbody = document.getElementById("personSalesBody");
+    const titleEl = document.getElementById("personSalesTitle");
+    const clearBtn = document.getElementById("btnClearPersonFilter");
     if (!tbody || !titleEl) return;
 
-    const headerLabel = `รายชื่อลูกค้า: ${zoneText} • ${typeText} (${list.length.toLocaleString()} รายการ)`;
-    titleEl.innerText = headerLabel;
-    if (runningGroupEl) {
-      runningGroupEl.innerText = headerLabel;
-    }
-    if (runningTimeEl && !runningTimeEl.innerText) {
-      runningTimeEl.innerText = `พิมพ์เมื่อ: ${formatNowThai()}`;
+    titleEl.innerText = `🏆 สรุปยอดขายและผลการโทรรายคน • ${zoneText} • ${typeText}`;
+    if (clearBtn) {
+      clearBtn.style.display = activeCaller && activeCaller !== "ALL" ? "inline-flex" : "none";
     }
 
-    if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:12px;">ไม่พบรายชื่อลูกค้าในกลุ่มที่เลือก</td></tr>`;
+    const stats = computePersonStats(scopeItems);
+    if (!stats.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#78716c; padding:12px;">ยังไม่มีข้อมูลการโทรหรือยอดขายรายบุคคลในกลุ่มที่เลือก</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list.map(c => {
+    const totalCalls = stats.reduce((s, x) => s + x.calls, 0);
+    const totalSoldCount = stats.reduce((s, x) => s + x.soldCount, 0);
+    const totalSoldQty = stats.reduce((s, x) => s + x.soldQty, 0);
+    const totalPending = stats.reduce((s, x) => s + x.pendingCount, 0);
+    const totalReject = stats.reduce((s, x) => s + x.rejectCount, 0);
+    const totalSkip = stats.reduce((s, x) => s + x.skipCount, 0);
+
+    const rowsHtml = stats.map(p => {
+      const isSelected = activeCaller === p.name;
+      return `
+        <tr class="clickable-person ${isSelected ? "active-person" : ""}" onclick="selectCallerFilter('${p.name.replace(/'/g, "\\'")}')">
+          <td>${isSelected ? "✅ " : "👤 "}<b>${p.name}</b></td>
+          <td class="num">${p.calls.toLocaleString()}</td>
+          <td class="num" style="color:#15803d; font-weight:700;">${p.soldCount.toLocaleString()}</td>
+          <td class="num"><span class="sold-qty-pill">${p.soldQty.toLocaleString()} ชิ้น</span></td>
+          <td class="num" style="color:#7e22ce;">${p.pendingCount.toLocaleString()}</td>
+          <td class="num" style="color:#b91c1c;">${p.rejectCount.toLocaleString()}</td>
+          <td class="num" style="color:#b45309;">${p.skipCount.toLocaleString()}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const sumRow = `
+      <tr style="background:#faf5f3; font-weight:800; border-top:2px solid #d6c3bc;">
+        <td>รวมทั้งหมด (${stats.length} คน)</td>
+        <td class="num">${totalCalls.toLocaleString()}</td>
+        <td class="num" style="color:#15803d;">${totalSoldCount.toLocaleString()}</td>
+        <td class="num"><span class="sold-qty-pill">${totalSoldQty.toLocaleString()} ชิ้น</span></td>
+        <td class="num" style="color:#7e22ce;">${totalPending.toLocaleString()}</td>
+        <td class="num" style="color:#b91c1c;">${totalReject.toLocaleString()}</td>
+        <td class="num" style="color:#b45309;">${totalSkip.toLocaleString()}</td>
+      </tr>
+    `;
+
+    tbody.innerHTML = rowsHtml + sumRow;
+  }
+
+  function buildPrintRowsHtml(list) {
+    if (!list.length) {
+      return `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:12px;">ไม่พบรายชื่อลูกค้าในกลุ่มที่เลือก</td></tr>`;
+    }
+    return list.map(c => {
       const normStatus = normalizeStatus(c);
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
@@ -1838,21 +2099,128 @@
     }).join("");
   }
 
+  function renderPrintSummary(list, zoneText = "ทุกเขตการขาย", typeText = "ทุกประเภทลูกค้า", callerVal = "ALL") {
+    const dynContainer = document.getElementById("printDynamicContainer");
+    const titleEl = document.getElementById("printSummaryTitle");
+    if (!dynContainer || !titleEl) return;
+
+    const nowText = formatNowThai();
+    const printMode = (document.getElementById("printModeSel") && document.getElementById("printModeSel").value) || "GROUP";
+    const callerLabel = callerVal && callerVal !== "ALL" ? ` • ผู้โทร: ${callerVal}` : "";
+    const baseHeader = `ภาค / เขตการขาย: ${zoneText} • ${typeText}${callerLabel}`;
+
+    titleEl.innerText = `รายชื่อลูกค้า: ${baseHeader} (${list.length.toLocaleString()} รายการ)`;
+
+    if (printMode === "PER_PERSON") {
+      const grouped = new Map();
+      list.forEach(c => {
+        const personName = String(c.caller || "").trim() || "ยังไม่ระบุผู้โทร / ยังไม่โทร";
+        if (!grouped.has(personName)) grouped.set(personName, []);
+        grouped.get(personName).push(c);
+      });
+
+      const entries = [...grouped.entries()].sort((a, b) => {
+        const qtyA = a[1].reduce((s, item) => s + getQtyFromItem(item), 0);
+        const qtyB = b[1].reduce((s, item) => s + getQtyFromItem(item), 0);
+        if (qtyB !== qtyA) return qtyB - qtyA;
+        return b[1].length - a[1].length;
+      });
+
+      if (!entries.length) {
+        dynContainer.innerHTML = `<div class="print-person-block"><table class="print-table"><tbody><tr><td style="text-align:center; padding:12px;">ไม่พบข้อมูล</td></tr></tbody></table></div>`;
+        return;
+      }
+
+      dynContainer.innerHTML = entries.map(([personName, personItems], idx) => {
+        const pCalls = personItems.filter(c => normalizeStatus(c) === "โทรแล้ว").length;
+        const pSoldItems = personItems.filter(c => getOutcomeFromItem(c) === "SOLD");
+        const pSoldCount = pSoldItems.length;
+        const pSoldQty = pSoldItems.reduce((s, item) => s + getQtyFromItem(item), 0);
+        const pageBreakClass = idx > 0 ? " page-break-before" : "";
+
+        return `
+          <div class="print-person-block${pageBreakClass}">
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th colspan="4" class="print-page-banner-cell">
+                    <div class="print-page-banner-inner">
+                      <span>${baseHeader} • รายบุคคล: ${personName} (${personItems.length} รายการ)</span>
+                      <span class="print-page-time">พิมพ์เมื่อ: ${nowText}</span>
+                    </div>
+                  </th>
+                </tr>
+                <tr>
+                  <th colspan="4" style="background:#f9fafb !important; color:#111827; font-size:12px; padding:5px 8px;">
+                    สรุปยอดของ <b>${personName}</b> — โทรแล้ว: <b>${pCalls}</b> ครั้ง | ปิดขายได้: <b>${pSoldCount}</b> ราย | ยอดขายรวม: <b>${pSoldQty}</b> ชิ้น
+                  </th>
+                </tr>
+                <tr class="print-col-head">
+                  <th style="width:28%;">ลูกค้า</th>
+                  <th style="width:17%;">สถานะ / จำนวน</th>
+                  <th style="width:13%;">ผู้โทร</th>
+                  <th style="width:42%;">หมายเหตุ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${buildPrintRowsHtml(personItems)}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+      return;
+    }
+
+    dynContainer.innerHTML = `
+      <div class="print-person-block">
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th colspan="4" class="print-page-banner-cell">
+                <div class="print-page-banner-inner">
+                  <span>${baseHeader} (${list.length.toLocaleString()} รายการ)</span>
+                  <span class="print-page-time">พิมพ์เมื่อ: ${nowText}</span>
+                </div>
+              </th>
+            </tr>
+            <tr class="print-col-head">
+              <th style="width:28%;">ลูกค้า</th>
+              <th style="width:17%;">สถานะ / จำนวน</th>
+              <th style="width:13%;">ผู้โทร</th>
+              <th style="width:42%;">หมายเหตุ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${buildPrintRowsHtml(list)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderUI() {
     const zoneVal = document.getElementById("zoneFilter").value;
     const typeVal = document.getElementById("typeFilter").value;
     const statusVal = document.getElementById("statusFilter").value;
+    const callerVal = (document.getElementById("callerFilter") && document.getElementById("callerFilter").value) || "ALL";
     const keyword = document.getElementById("searchInp").value.toLowerCase().trim();
 
     const zoneText = zoneVal === "ALL" ? "ทุกเขตการขาย" : zoneVal;
     const typeText = typeVal === "ALL" ? "ทุกประเภทลูกค้า" : typeVal;
+    const callerText = callerVal === "ALL" ? "ทุกคน" : `ผู้โทร: ${callerVal}`;
     document.getElementById("reportHeader").innerText =
-      `🎄 สรุปผลการโทร: ${zoneText} • ${typeText}`;
+      `🎄 สรุปผลการโทร: ${zoneText} • ${typeText} • ${callerText}`;
 
     const groupScope = customers.filter(c => {
       const okZone = zoneVal === "ALL" || c.zone === zoneVal;
       const okType = typeVal === "ALL" || c.custType === typeVal;
       return okZone && okType;
+    });
+
+    const kpiScope = groupScope.filter(c => {
+      if (callerVal === "ALL") return true;
+      return String(c.caller || "").trim() === callerVal;
     });
 
     const bottomScope = customers.filter(c => {
@@ -1861,19 +2229,20 @@
       return okZone && okType;
     });
 
-    const total = groupScope.length;
-    const done = groupScope.filter(c => normalizeStatus(c) === "โทรแล้ว").length;
-    const skip = groupScope.filter(c => normalizeStatus(c) === "ข้าม").length;
+    const total = kpiScope.length;
+    const done = kpiScope.filter(c => normalizeStatus(c) === "โทรแล้ว").length;
+    const skip = kpiScope.filter(c => normalizeStatus(c) === "ข้าม").length;
     const wait = Math.max(0, total - done - skip);
 
-    const soldItems = groupScope.filter(c => getOutcomeFromItem(c) === "SOLD");
+    const soldItems = kpiScope.filter(c => getOutcomeFromItem(c) === "SOLD");
     const sold = soldItems.length;
     const totalSoldQty = soldItems.reduce((sum, item) => sum + getQtyFromItem(item), 0);
 
-    const pending = groupScope.filter(c => getOutcomeFromItem(c) === "PENDING").length;
-    const reject = groupScope.filter(c => getOutcomeFromItem(c) === "REJECT").length;
+    const pending = kpiScope.filter(c => getOutcomeFromItem(c) === "PENDING").length;
+    const reject = kpiScope.filter(c => getOutcomeFromItem(c) === "REJECT").length;
 
     updateMiniTopbarSummary(done, total, sold, totalSoldQty);
+    renderPersonSalesPanel(groupScope, callerVal, zoneText, typeText);
 
     const pDone = total ? ((done / total) * 100).toFixed(1) + "%" : "0%";
     const pWait = total ? ((wait / total) * 100).toFixed(1) + "%" : "0%";
@@ -1906,7 +2275,7 @@
       return 0;
     };
 
-    currentFiltered = groupScope
+    currentFiltered = kpiScope
       .filter(c => {
         const normStatus = normalizeStatus(c);
         const outcome = getOutcomeFromItem(c);
@@ -1932,7 +2301,7 @@
         return pDiff !== 0 ? pDiff : a.row - b.row;
       });
 
-    renderPrintSummary(currentFiltered, zoneText, typeText);
+    renderPrintSummary(currentFiltered, zoneText, typeText, callerVal);
 
     const sliceToShow = currentFiltered.slice(0, displayLimit);
     const htmlChunks = [];
@@ -2190,36 +2559,17 @@
     const listEl = document.getElementById("bsCallerList");
     if (!listEl) return;
 
-    const map = new Map();
-    groupScope.forEach(c => {
-      if (normalizeStatus(c) !== "โทรแล้ว") return;
-      const name = String(c.caller || "").trim() || "ไม่ระบุผู้โทร";
-      if (!map.has(name)) {
-        map.set(name, { name, calls: 0, soldCount: 0, soldQty: 0 });
-      }
-      const entry = map.get(name);
-      entry.calls += 1;
-      if (getOutcomeFromItem(c) === "SOLD") {
-        entry.soldCount += 1;
-        entry.soldQty += getQtyFromItem(c);
-      }
-    });
-
-    const callers = [...map.values()].sort((a, b) => {
-      if (b.calls !== a.calls) return b.calls - a.calls;
-      return b.soldQty - a.soldQty;
-    });
-
+    const callers = computePersonStats(groupScope);
     if (!callers.length) {
       listEl.innerHTML = `<span style="color:#cbd5e1; font-size:12px;">ยังไม่มีรายการโทรแล้วในกลุ่มนี้</span>`;
       return;
     }
 
     listEl.innerHTML = callers.map(p => {
-      const soldPart = p.soldCount > 0
-        ? ` <span class="sold-mini">• ขาย ${p.soldCount} (${p.soldQty} ชิ้น)</span>`
+      const soldPart = p.soldQty > 0 || p.soldCount > 0
+        ? ` <span class="sold-mini">• ขาย ${p.soldCount} ราย (${p.soldQty} ชิ้น)</span>`
         : "";
-      return `<span class="bs-caller-chip"><span>${p.name}</span><span class="cnt">${p.calls.toLocaleString()} ครั้ง</span>${soldPart}</span>`;
+      return `<span class="bs-caller-chip"><span>${p.name}</span><span class="cnt">โทร ${p.calls.toLocaleString()}</span>${soldPart}</span>`;
     }).join("");
   }
 
