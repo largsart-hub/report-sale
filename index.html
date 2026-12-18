@@ -938,20 +938,6 @@
         break-before: page;
         page-break-before: always;
       }
-      .print-person-mini-kpi {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        background: #f9fafb;
-        border: 1px solid #d1d5db;
-        border-top: none;
-        padding: 6px 10px;
-        font-size: 12px;
-        font-weight: 700;
-        color: #111827;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
       .print-table {
         width: 100%;
         border-collapse: collapse;
@@ -1074,6 +1060,13 @@
           <select id="printModeSel" onchange="renderUI()">
             <option value="GROUP">ปริ๊นรวมตามกลุ่มที่เลือก</option>
             <option value="PER_PERSON">ปริ๊นแยกสรุปรายคน (ขึ้นหน้าใหม่แต่ละคน)</option>
+          </select>
+        </div>
+        <div class="control-panel-full">
+          <label>7. การเรียงลำดับหน้าปริ๊น</label>
+          <select id="printSortSel" onchange="renderUI()">
+            <option value="ASC" selected>เก่า → ใหม่ (ตามวัน/เวลาอัปเดต)</option>
+            <option value="DESC">ใหม่ → เก่า (ตามวัน/เวลาอัปเดต)</option>
           </select>
         </div>
       </div>
@@ -1584,6 +1577,20 @@
     return new Date(year, month, day, hour, min, sec).getTime();
   }
 
+  function sortItemsByUpdatedAt(list, direction = "ASC") {
+    const dir = direction === "DESC" ? -1 : 1;
+    return [...list].sort((a, b) => {
+      const tA = parseThaiDateTimeToMs(a.updatedAt);
+      const tB = parseThaiDateTimeToMs(b.updatedAt);
+
+      if (tA === 0 && tB === 0) return (Number(a.row) || 0) - (Number(b.row) || 0);
+      if (tA === 0) return 1;
+      if (tB === 0) return -1;
+      if (tA !== tB) return (tA - tB) * dir;
+      return (Number(a.row) || 0) - (Number(b.row) || 0);
+    });
+  }
+
   function initSnowflakes() {
     if (snowInitialized) return;
     const layer = document.getElementById("snowLayer");
@@ -1686,6 +1693,7 @@
       status: document.getElementById("statusFilter").value || "ALL",
       caller: document.getElementById("callerFilter").value || "ALL",
       printMode: document.getElementById("printModeSel").value || "GROUP",
+      printSort: (document.getElementById("printSortSel") && document.getElementById("printSortSel").value) || "ASC",
       search: document.getElementById("searchInp").value || "",
       displayLimit: displayLimit,
       scrollY: window.scrollY || 0
@@ -1862,6 +1870,7 @@
       const statusSel = document.getElementById("statusFilter");
       const callerSel = document.getElementById("callerFilter");
       const printModeSel = document.getElementById("printModeSel");
+      const printSortSel = document.getElementById("printSortSel");
       const searchInp = document.getElementById("searchInp");
 
       if (saved.zone && [...zoneSel.options].some(o => o.value === saved.zone)) {
@@ -1878,6 +1887,9 @@
       }
       if (saved.printMode && printModeSel && [...printModeSel.options].some(o => o.value === saved.printMode)) {
         printModeSel.value = saved.printMode;
+      }
+      if (saved.printSort && printSortSel && [...printSortSel.options].some(o => o.value === saved.printSort)) {
+        printSortSel.value = saved.printSort;
       }
       searchInp.value = saved.search || "";
       displayLimit = Number(saved.displayLimit) >= 50 ? Number(saved.displayLimit) : 50;
@@ -2072,11 +2084,12 @@
     tbody.innerHTML = rowsHtml + sumRow;
   }
 
-  function buildPrintRowsHtml(list) {
-    if (!list.length) {
-      return `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:12px;">ไม่พบรายชื่อลูกค้าในกลุ่มที่เลือก</td></tr>`;
+  function buildPrintRowsHtml(list, sortDirection = "ASC") {
+    const sorted = sortItemsByUpdatedAt(list, sortDirection);
+    if (!sorted.length) {
+      return `<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:12px;">ไม่พบรายชื่อลูกค้าในกลุ่มที่เลือก</td></tr>`;
     }
-    return list.map(c => {
+    return sorted.map(c => {
       const normStatus = normalizeStatus(c);
       const outcome = getOutcomeFromItem(c);
       const soldQty = getQtyFromItem(c);
@@ -2093,6 +2106,7 @@
           <td><b>${c.name || "-"}</b> <span style="color:#6b7280;">(${c.id || "-"})</span></td>
           <td><b>${statusText}</b></td>
           <td>${c.caller || "-"}</td>
+          <td style="white-space:nowrap;">${c.updatedAt || "-"}</td>
           <td>${c.note || "-"}</td>
         </tr>
       `;
@@ -2106,8 +2120,10 @@
 
     const nowText = formatNowThai();
     const printMode = (document.getElementById("printModeSel") && document.getElementById("printModeSel").value) || "GROUP";
+    const printSort = (document.getElementById("printSortSel") && document.getElementById("printSortSel").value) || "ASC";
+    const sortLabel = printSort === "DESC" ? "ใหม่ → เก่า" : "เก่า → ใหม่";
     const callerLabel = callerVal && callerVal !== "ALL" ? ` • ผู้โทร: ${callerVal}` : "";
-    const baseHeader = `ภาค / เขตการขาย: ${zoneText} • ${typeText}${callerLabel}`;
+    const baseHeader = `ภาค / เขตการขาย: ${zoneText} • ${typeText}${callerLabel} • เรียง: ${sortLabel}`;
 
     titleEl.innerText = `รายชื่อลูกค้า: ${baseHeader} (${list.length.toLocaleString()} รายการ)`;
 
@@ -2143,7 +2159,7 @@
             <table class="print-table">
               <thead>
                 <tr>
-                  <th colspan="4" class="print-page-banner-cell">
+                  <th colspan="5" class="print-page-banner-cell">
                     <div class="print-page-banner-inner">
                       <span>${baseHeader} • รายบุคคล: ${personName} (${personItems.length} รายการ)</span>
                       <span class="print-page-time">พิมพ์เมื่อ: ${nowText}</span>
@@ -2151,19 +2167,20 @@
                   </th>
                 </tr>
                 <tr>
-                  <th colspan="4" style="background:#f9fafb !important; color:#111827; font-size:12px; padding:5px 8px;">
+                  <th colspan="5" style="background:#f9fafb !important; color:#111827; font-size:12px; padding:5px 8px;">
                     สรุปยอดของ <b>${personName}</b> — โทรแล้ว: <b>${pCalls}</b> ครั้ง | ปิดขายได้: <b>${pSoldCount}</b> ราย | ยอดขายรวม: <b>${pSoldQty}</b> ชิ้น
                   </th>
                 </tr>
                 <tr class="print-col-head">
-                  <th style="width:28%;">ลูกค้า</th>
-                  <th style="width:17%;">สถานะ / จำนวน</th>
-                  <th style="width:13%;">ผู้โทร</th>
-                  <th style="width:42%;">หมายเหตุ</th>
+                  <th style="width:24%;">ลูกค้า</th>
+                  <th style="width:15%;">สถานะ / จำนวน</th>
+                  <th style="width:12%;">ผู้โทร</th>
+                  <th style="width:16%;">วัน/เวลาอัปเดต</th>
+                  <th style="width:33%;">หมายเหตุ</th>
                 </tr>
               </thead>
               <tbody>
-                ${buildPrintRowsHtml(personItems)}
+                ${buildPrintRowsHtml(personItems, printSort)}
               </tbody>
             </table>
           </div>
@@ -2177,7 +2194,7 @@
         <table class="print-table">
           <thead>
             <tr>
-              <th colspan="4" class="print-page-banner-cell">
+              <th colspan="5" class="print-page-banner-cell">
                 <div class="print-page-banner-inner">
                   <span>${baseHeader} (${list.length.toLocaleString()} รายการ)</span>
                   <span class="print-page-time">พิมพ์เมื่อ: ${nowText}</span>
@@ -2185,14 +2202,15 @@
               </th>
             </tr>
             <tr class="print-col-head">
-              <th style="width:28%;">ลูกค้า</th>
-              <th style="width:17%;">สถานะ / จำนวน</th>
-              <th style="width:13%;">ผู้โทร</th>
-              <th style="width:42%;">หมายเหตุ</th>
+              <th style="width:24%;">ลูกค้า</th>
+              <th style="width:15%;">สถานะ / จำนวน</th>
+              <th style="width:12%;">ผู้โทร</th>
+              <th style="width:16%;">วัน/เวลาอัปเดต</th>
+              <th style="width:33%;">หมายเหตุ</th>
             </tr>
           </thead>
           <tbody>
-            ${buildPrintRowsHtml(list)}
+            ${buildPrintRowsHtml(list, printSort)}
           </tbody>
         </table>
       </div>
